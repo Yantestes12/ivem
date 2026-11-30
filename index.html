@@ -2663,7 +2663,7 @@
          ========================================================================== -->
     <script>
         // ── CONTROLE AUTOMÁTICO DE VERSÃO & LIMPEZA DE CACHE ──
-        const APP_BUILD_VERSION = '2026.11.30_ivem_ux_motion_v5';
+        const APP_BUILD_VERSION = '2026.11.30_ivem_ram_v6';
         try {
             const lastVer = localStorage.getItem('ivem_app_version');
             if (lastVer !== APP_BUILD_VERSION) {
@@ -2689,6 +2689,158 @@
             buscarSolicitacoesEdicao: 'https://w.ibrase.com.br/webhook/solicitacoes-edicao-get',
             enviarMatriculaEvento: 'https://w.ibrase.com.br/webhook/matriculas-eventos-post'
         };
+
+        // === INTEGRA_CONSTANT_MEMORY_BRIDGE_V6_START ===
+        (() => {
+            const INST_CODE = 'IVEM';
+            const origFetch = window.fetch.bind(window);
+            let ramBundle = null;
+            let ramBundlePromise = null;
+            window._vagasSincronizadasReal = false;
+
+            function getRamOrigin() {
+                return (typeof window.__INTEGRA_RAM_ORIGIN === 'string' && window.__INTEGRA_RAM_ORIGIN)
+                    ? window.__INTEGRA_RAM_ORIGIN.replace(/\/+$/, '')
+                    : 'https://sistema.plataformaintegra.com.br';
+            }
+
+            function fetchRamCatalogOnce() {
+                if (ramBundlePromise) return ramBundlePromise;
+                const ctrl = new AbortController();
+                const tId = setTimeout(() => ctrl.abort(), 4200);
+                ramBundlePromise = origFetch(getRamOrigin() + '/api/public-catalog?instituto=' + INST_CODE, {
+                    method: 'GET',
+                    mode: 'cors',
+                    cache: 'no-store',
+                    signal: ctrl.signal
+                })
+                .then(r => r.ok ? r.json() : null)
+                .then(json => {
+                    if (json && json.ok && Array.isArray(json.nucleos) && json.nucleos.length > 0) {
+                        ramBundle = json;
+                        window._vagasSincronizadasReal = true;
+                        return json;
+                    }
+                    return null;
+                })
+                .catch(() => null)
+                .finally(() => clearTimeout(tId));
+                return ramBundlePromise;
+            }
+
+            // Dispara aquecimento em t=0ms antes mesmo do aluno terminar de digitar o CPF
+            fetchRamCatalogOnce();
+
+            function makeJsonResponse(payload) {
+                return new Response(JSON.stringify(payload), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Integra-Portal-Source': 'RAM' }
+                });
+            }
+
+            function extractNucleoIdFromBody(bodyRaw) {
+                if (!bodyRaw) return null;
+                try {
+                    if (typeof bodyRaw === 'string') {
+                        if (bodyRaw.trim().startsWith('{')) {
+                            const j = JSON.parse(bodyRaw);
+                            return j.nucleo_id ?? j.local_evento_id ?? null;
+                        }
+                        const sp = new URLSearchParams(bodyRaw);
+                        return sp.get('nucleo_id') || sp.get('local_evento_id') || null;
+                    }
+                } catch (_) {}
+                return null;
+            }
+
+            window.fetch = async function(input, init) {
+                const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : String(input));
+
+                // Intercepta catálogos públicos para responder em ~0ms a partir da Memória Constante em RAM (sem fila no N8N)
+                if (urlStr.includes('w.ibrase.com.br/webhook/')) {
+                    const isProjetos = urlStr.includes('/buscarprojetosaluno') || urlStr.includes('/projetos-get');
+                    const isEspacos = urlStr.includes('/espacos-get') && !urlStr.includes('id=');
+                    const isNucleos = urlStr.includes('/nucleos-get') && !urlStr.includes('id=');
+                    const isModalidades = urlStr.includes('/buscarmodalidade') || urlStr.includes('/modalidades-get');
+                    const isLocaisEv = urlStr.includes('/locais-evento-get');
+
+                    if (isProjetos || isEspacos || isNucleos || isModalidades || isLocaisEv) {
+                        const bundle = ramBundle || await fetchRamCatalogOnce();
+                        if (bundle) {
+                            if (isProjetos && Array.isArray(bundle.projetos) && bundle.projetos.length > 0) {
+                                return makeJsonResponse(bundle.projetos);
+                            }
+                            if (isEspacos && Array.isArray(bundle.espacos) && bundle.espacos.length > 0) {
+                                return makeJsonResponse(bundle.espacos);
+                            }
+                            if (isNucleos && Array.isArray(bundle.nucleos) && bundle.nucleos.length > 0) {
+                                window._vagasSincronizadasReal = true;
+                                return makeJsonResponse(bundle.nucleos);
+                            }
+                            if (isModalidades && Array.isArray(bundle.modalidades) && bundle.modalidades.length > 0) {
+                                return makeJsonResponse(bundle.modalidades);
+                            }
+                            if (isLocaisEv && Array.isArray(bundle.locaisEvento)) {
+                                return makeJsonResponse(bundle.locaisEvento);
+                            }
+                        }
+                        // Fallback transparente para o N8N caso a rota RAM ainda esteja reiniciando
+                        const fbResp = await origFetch(input, init);
+                        if (isNucleos && fbResp.ok) window._vagasSincronizadasReal = true;
+                        return fbResp;
+                    }
+                }
+
+                const resp = await origFetch(input, init);
+
+                // Assim que uma matrícula ou edição é gravada, atualiza a Memória Constante em tempo real (0s de atraso!)
+                if (resp.ok && urlStr.includes('w.ibrase.com.br/webhook/')) {
+                    const isNewMat = urlStr.includes('/matricula-v2') || urlStr.includes('/matriculas-eventos-post');
+                    const isEditMat = urlStr.includes('/matriculaatualizar');
+                    if (isNewMat || isEditMat) {
+                        const nucId = extractNucleoIdFromBody(init && init.body);
+                        if (isNewMat && nucId != null && ramBundle && Array.isArray(ramBundle.nucleos)) {
+                            ramBundle.nucleos = ramBundle.nucleos.map(n => {
+                                if (String(n && n.id) !== String(nucId)) return n;
+                                const next = Math.max(0, (Number(n.inscritos) || 0) + 1);
+                                return { ...n, inscritos: typeof n.inscritos === 'string' ? String(next) : next };
+                            });
+                        }
+                        origFetch(getRamOrigin() + '/api/memory-sync', {
+                            method: 'POST',
+                            mode: 'cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                instituto: INST_CODE,
+                                action: isNewMat ? 'enroll' : 'refresh',
+                                entity: 'matriculas',
+                                nucleoId: nucId
+                            })
+                        }).catch(() => {});
+                    }
+                }
+
+                return resp;
+            };
+
+            window._aguardarVagasTempoRealV6 = async function() {
+                if (window._vagasSincronizadasReal) return;
+                try {
+                    await Promise.race([
+                        fetchRamCatalogOnce(),
+                        new Promise(r => setTimeout(r, 2500))
+                    ]);
+                    if (typeof carregarCachesIVEM === 'function') {
+                        await Promise.race([
+                            carregarCachesIVEM(),
+                            new Promise(r => setTimeout(r, 2500))
+                        ]);
+                    }
+                } catch (_) {}
+                window._vagasSincronizadasReal = true;
+            };
+        })();
+        // === INTEGRA_CONSTANT_MEMORY_BRIDGE_V6_END ===
 
         
         // ==========================================================================
@@ -6030,6 +6182,16 @@
         }
 
         function irParaPasso(passo) {
+            /* _v6Step3GuardApplied */
+            if (passo === 3 && !window._vagasSincronizadasReal && typeof window._aguardarVagasTempoRealV6 === 'function') {
+                window._aguardarVagasTempoRealV6().then(() => {
+                    const selCid = document.getElementById('select_cidade_filtro');
+                    if (selCid && selCid.value && typeof carregarModalidadesDaCidade === 'function') {
+                        const pId = currentSelectedProject?.id || document.getElementById('hidden_projeto_id')?.value;
+                        carregarModalidadesDaCidade(selCid.value, pId);
+                    }
+                });
+            }
             const prevStep = typeof currentFormStep === 'number' ? currentFormStep : 1;
             const shouldAnimStep = passo !== prevStep;
             const dirClass = passo > prevStep ? 'step-anim-fwd' : 'step-anim-bwd';

@@ -1693,6 +1693,25 @@
             }
         }
 
+    
+        /* ── BLOQUEIO DE IDENTIDADE CONSULTADA & ESCUDO ANTI-AUTOFILL (v4) ── */
+        .field-input.is-identity-locked {
+            background-color: #f1f5f9 !important;
+            color: #334155 !important;
+            border-color: #cbd5e1 !important;
+            font-weight: 700 !important;
+            cursor: not-allowed !important;
+            pointer-events: none !important;
+            user-select: none !important;
+        }
+        .identity-lock-note {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--dob-accent-dark, #334155);
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
     </style>
 </head>
 <body>
@@ -1928,7 +1947,7 @@
                     <div class="fields-grid-3">
                         <div class="form-group" style="grid-column: 1 / -1;">
                             <label class="field-label" for="mat_nome">Nome Completo: <span class="req">*</span></label>
-                            <input type="text" id="mat_nome" name="nome" class="field-input" placeholder="Nome completo" required>
+                            <input type="text" id="mat_nome" name="nome" class="field-input" placeholder="Nome completo" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-autocomplete="none">
                         </div>
                         <div class="form-group" style="grid-column: 1 / -1;">
                             <label for="chk_usar_nome_social" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; font-weight:700; color:var(--text-main); user-select:none; margin-bottom:4px;">
@@ -2063,7 +2082,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="field-label" for="mat_resp_nome">Nome do Responsável: <span class="req">*</span></label>
-                                <input type="text" id="mat_resp_nome" name="resp_nome" class="field-input" placeholder="Nome completo do responsável">
+                                <input type="text" id="mat_resp_nome" name="resp_nome" class="field-input" placeholder="Nome completo do responsável" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-autocomplete="none">
                             </div>
                         </div>
                         <div class="fields-grid-3">
@@ -2218,12 +2237,12 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label class="field-label" for="mat_altura">Altura: <span class="req">*</span></label>
-                            <input type="text" id="mat_altura" name="altura" class="field-input" placeholder="Ex: 1,65m" required>
+                            <label class="field-label" for="mat_altura">Altura (cm): <span style="font-weight: 500; color: var(--text-muted); font-size: 11px;">(opcional)</span></label>
+                            <input type="text" inputmode="decimal" id="mat_altura" name="altura" class="field-input" placeholder="Ex: 165" maxlength="6" autocomplete="off">
                         </div>
                         <div class="form-group">
-                            <label class="field-label" for="mat_peso">Peso: <span class="req">*</span></label>
-                            <input type="text" id="mat_peso" name="peso" class="field-input" placeholder="Ex: 60kg" required>
+                            <label class="field-label" for="mat_peso">Peso (kg): <span style="font-weight: 500; color: var(--text-muted); font-size: 11px;">(opcional)</span></label>
+                            <input type="text" inputmode="decimal" id="mat_peso" name="peso" class="field-input" placeholder="Ex: 60" maxlength="6" autocomplete="off">
                         </div>
                     </div>
 
@@ -2404,7 +2423,7 @@
                         <label class="field-label" for="select_cidade_filtro" id="lblCidadeFiltro">
                             1. Primeiro, selecione a Cidade: <span class="req">*</span>
                         </label>
-                        <select id="select_cidade_filtro" name="cidade_treino" class="field-select" required>
+                        <select id="select_cidade_filtro" class="field-select" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required>
                             <option value="">Selecione a cidade…</option>
                         </select>
                     </div>
@@ -2431,9 +2450,9 @@
 
                     <!-- 4. Turno Pretendido (Obrigatório em projetos regulares) -->
                     <div class="form-group" id="blocoTurnoPretendido" style="margin-top: 18px;">
-                        <label class="field-label" for="mat_turno">Turno Pretendido: <span class="req">*</span></label>
-                        <select id="mat_turno" name="turno" class="field-select" required>
-                            <option value="">Selecione o turno…</option>
+                        <label class="field-label" for="mat_turno">Turno Pretendido: <span style="font-weight: 500; color: var(--text-muted); font-size: 11px;">(opcional)</span></label>
+                        <select id="mat_turno" name="turno" class="field-select" autocomplete="off">
+                            <option value="">Selecione o turno (opcional)…</option>
                             <option value="Manhã">Manhã</option>
                             <option value="Tarde">Tarde</option>
                             <option value="Noite">Noite</option>
@@ -2644,7 +2663,7 @@
          ========================================================================== -->
     <script>
         // ── CONTROLE AUTOMÁTICO DE VERSÃO & LIMPEZA DE CACHE ──
-        const APP_BUILD_VERSION = '2026.11.30_ivem_ux_motion_v3';
+        const APP_BUILD_VERSION = '2026.11.30_ivem_ux_motion_v4';
         try {
             const lastVer = localStorage.getItem('ivem_app_version');
             if (lastVer !== APP_BUILD_VERSION) {
@@ -3635,7 +3654,209 @@
             syncLock();
         }
 
+        
+        // ── V4: TRAVA REAL DE NOME CONSULTADO, ALTURA/PESO NUMÉRICOS E ESCUDO ANTI-AUTOFILL GOOGLE ──
+        function sanitizarNumeroMedida(val) {
+            if (val === undefined || val === null) return '';
+            // Remove qualquer letra (ex: m, cm, kg) ou símbolo; mantém apenas dígitos e no máximo 1 vírgula/ponto
+            let s = String(val).replace(/[^0-9.,]/g, '');
+            let sepFound = false;
+            let out = '';
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (ch === ',' || ch === '.') {
+                    if (!sepFound && out.length > 0) {
+                        out += ',';
+                        sepFound = true;
+                    }
+                } else {
+                    out += ch;
+                }
+            }
+            return out.slice(0, 6);
+        }
+
+        function travarCampoIdentidadeReal(id, travar, valorOficial) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const txtOficial = String(valorOficial !== undefined && valorOficial !== null ? valorOficial : (el.value || '')).trim();
+            const deveTravar = Boolean(travar && txtOficial && txtOficial.toLowerCase() !== 'novo participante');
+
+            let avisoEl = document.getElementById(id + '_aviso_travado');
+            if (deveTravar) {
+                delete el.dataset.autofillShield;
+                el.value = txtOficial;
+                el.dataset.lockedOfficial = '1';
+                el.dataset.lockedValue = txtOficial;
+                el.readOnly = true;
+                el.setAttribute('readonly', 'readonly');
+                el.setAttribute('tabindex', '-1');
+                el.setAttribute('aria-readonly', 'true');
+                el.classList.add('is-identity-locked');
+                if (!avisoEl) {
+                    avisoEl = document.createElement('div');
+                    avisoEl.id = id + '_aviso_travado';
+                    avisoEl.className = 'identity-lock-note';
+                    el.insertAdjacentElement('afterend', avisoEl);
+                }
+                avisoEl.textContent = 'Nome confirmado na consulta oficial (bloqueado para edição).';
+            } else {
+                delete el.dataset.lockedOfficial;
+                delete el.dataset.lockedValue;
+                delete el.dataset.autofillShield;
+                el.classList.remove('is-identity-locked');
+                el.removeAttribute('tabindex');
+                el.removeAttribute('aria-readonly');
+                el.readOnly = false;
+                el.removeAttribute('readonly');
+                if (avisoEl) avisoEl.remove();
+            }
+        }
+        window.travarCampoIdentidade = travarCampoIdentidadeReal;
+
+        function inicializarEscudoAntiAutofillECamposV4() {
+            // 1. Formulário principal com autocomplete="off"
+            document.querySelectorAll('form').forEach(f => {
+                f.setAttribute('autocomplete', 'off');
+                f.addEventListener('reset', () => {
+                    setTimeout(() => {
+                        travarCampoIdentidadeReal('mat_nome', false);
+                        travarCampoIdentidadeReal('mat_resp_nome', false);
+                    }, 0);
+                });
+            });
+
+            // 2. Escudo nos campos de Nome contra sobrescrita pelo Google Autofill (endereço/telefone)
+            ['mat_nome', 'mat_nome_social', 'mat_resp_nome', 'mat_resp_nome_social'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el || el.dataset.v4NameBound === '1') return;
+                el.dataset.v4NameBound = '1';
+                el.setAttribute('autocomplete', 'off');
+                el.setAttribute('data-lpignore', 'true');
+                el.setAttribute('data-1p-ignore', 'true');
+                el.setAttribute('data-form-type', 'other');
+                el.setAttribute('aria-autocomplete', 'none');
+
+                const enforceOrProtect = () => {
+                    if (el.dataset.lockedOfficial === '1') {
+                        if (el.value !== el.dataset.lockedValue) {
+                            el.value = el.dataset.lockedValue || '';
+                        }
+                        el.readOnly = true;
+                    }
+                };
+                el.addEventListener('input', enforceOrProtect);
+                el.addEventListener('change', enforceOrProtect);
+
+                // Quando NÃO está travado oficialmente, mantém readOnly enquanto fora de foco (se já tiver texto)
+                // para que o Google Autofill de CEP/Endereço/WhatsApp jamais sobrescreva o nome digitado!
+                const unlockForUserTap = () => {
+                    if (el.dataset.lockedOfficial === '1') return;
+                    if (el.dataset.autofillShield === '1') {
+                        el.readOnly = false;
+                        el.removeAttribute('readonly');
+                        delete el.dataset.autofillShield;
+                    }
+                };
+                el.addEventListener('pointerdown', unlockForUserTap);
+                el.addEventListener('mousedown', unlockForUserTap);
+                el.addEventListener('touchstart', unlockForUserTap, { passive: true });
+                el.addEventListener('focus', unlockForUserTap);
+                el.addEventListener('blur', () => {
+                    if (el.dataset.lockedOfficial === '1') {
+                        el.readOnly = true;
+                        return;
+                    }
+                    if (el.value && el.value.trim().length > 0) {
+                        el.dataset.autofillShield = '1';
+                        el.readOnly = true;
+                    }
+                });
+            });
+
+            // 3. Altura e Peso: apenas números (e vírgula decimal), sem letras, totalmente opcionais
+            ['mat_altura', 'mat_peso'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el || el.dataset.v4NumBound === '1') return;
+                el.dataset.v4NumBound = '1';
+                el.required = false;
+                el.removeAttribute('required');
+                el.setAttribute('inputmode', 'decimal');
+                el.setAttribute('autocomplete', 'off');
+                const cleanNow = () => {
+                    const limpo = sanitizarNumeroMedida(el.value);
+                    if (el.value !== limpo) el.value = limpo;
+                };
+                el.addEventListener('input', cleanNow);
+                el.addEventListener('change', cleanNow);
+                el.addEventListener('paste', (e) => {
+                    const txt = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                    e.preventDefault();
+                    el.value = sanitizarNumeroMedida(txt);
+                });
+            });
+
+            // 4. Turno pretendido: garantir não obrigatório
+            const selTurno = document.getElementById('mat_turno');
+            if (selTurno) {
+                selTurno.required = false;
+                selTurno.removeAttribute('required');
+            }
+
+            // 5. Escudo contra autopreenchimento na Cidade do Treino (Etapa 3)
+            const selCid = document.getElementById('select_cidade_filtro');
+            if (selCid && selCid.dataset.v4CidBound !== '1') {
+                selCid.dataset.v4CidBound = '1';
+                selCid.removeAttribute('name');
+                selCid.setAttribute('autocomplete', 'off');
+                selCid.setAttribute('data-lpignore', 'true');
+                selCid.setAttribute('data-1p-ignore', 'true');
+                selCid.setAttribute('data-form-type', 'other');
+
+                const blockBgAutofill = (e) => {
+                    const modoEd = document.getElementById('hidden_modo_edicao')?.value === 'true';
+                    const step3Pane = selCid.closest('.form-pane');
+                    const step3Visible = step3Pane ? step3Pane.classList.contains('active') : (typeof currentFormStep === 'number' && currentFormStep === 3);
+                    // Se o Google Autofill tentar alterar o select enquanto o aluno está na Etapa 1 ou 2, anula na hora!
+                    if (!modoEd && !step3Visible && selCid.value !== '') {
+                        e.stopImmediatePropagation();
+                        selCid.value = '';
+                        const hNuc = document.getElementById('hidden_nucleo_id');
+                        const hMod = document.getElementById('hidden_modalidade_id');
+                        const hModN = document.getElementById('hidden_modalidade_nome');
+                        if (hNuc) hNuc.value = '';
+                        if (hMod) hMod.value = '';
+                        if (hModN) hModN.value = '';
+                        const nucBloco = document.getElementById('blocoQuadradinhosNucleos');
+                        if (nucBloco) nucBloco.style.display = 'none';
+                        const modCont = document.getElementById('modalidadesCardsContainer');
+                        if (modCont) {
+                            modCont.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">Selecione a cidade acima para visualizar as modalidades disponíveis.</div>';
+                        }
+                    }
+                };
+                selCid.addEventListener('input', blockBgAutofill, true);
+                selCid.addEventListener('change', blockBgAutofill, true);
+            }
+
+            // 6. Se o responsável preencher a data de nascimento depois do CPF (e o nome ainda não estiver travado), tenta consultar na Receita
+            const respNascEl = document.getElementById('mat_resp_data_nasc');
+            const respCpfEl = document.getElementById('mat_resp_cpf');
+            if (respNascEl && respCpfEl && respNascEl.dataset.v4RespLookup !== '1') {
+                respNascEl.dataset.v4RespLookup = '1';
+                respNascEl.addEventListener('change', () => {
+                    const rCpf = (respCpfEl.value || '').replace(/\D/g, '');
+                    const rNomeEl = document.getElementById('mat_resp_nome');
+                    if (rCpf.length === 11 && respNascEl.value && rNomeEl?.dataset?.lockedOfficial !== '1' && typeof consultarCPFResponsavel === 'function') {
+                        consultarCPFResponsavel(rCpf);
+                    }
+                });
+            }
+        }
+
+
         function inicializarDatasSegmentadasPortal() {
+            inicializarEscudoAntiAutofillECamposV4();
             montarCampoDataSegmentado('inputNascNovo', { isHero: true, showAgePill: true });
             montarCampoDataSegmentado('mat_nasc', { isHero: false, showAgePill: true });
             montarCampoDataSegmentado('mat_resp_data_nasc', { isHero: false, showAgePill: true });
@@ -3893,9 +4114,16 @@
                         }
                         clearTimeout(respCpf._timer);
                         respCpf._timer = setTimeout(() => consultarCPFResponsavel(raw), 300);
-                    } else if (statusEl) {
-                        statusEl.style.display = 'none';
-                        statusEl.textContent = '';
+                    } else {
+                        const rNomeUnlock = document.getElementById('mat_resp_nome');
+                        if (rNomeUnlock?.dataset?.lockedOfficial === '1') {
+                            travarCampoIdentidade('mat_resp_nome', false);
+                            rNomeUnlock.value = '';
+                        }
+                        if (statusEl) {
+                            statusEl.style.display = 'none';
+                            statusEl.textContent = '';
+                        }
                     }
                 });
             }
@@ -3967,9 +4195,11 @@
             }
 
             try {
-                const url = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}&instituicao=IVEM&instituto=IVEM`;
+                const respNascVal = document.getElementById('mat_resp_data_nasc')?.value || '';
+                const respDobBR = /^\d{4}-\d{2}-\d{2}$/.test(respNascVal) ? respNascVal.split('-').reverse().join('/') : '';
+                const url = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}${respDobBR ? '&data_nascimento=' + encodeURIComponent(respDobBR) : ''}&instituicao=IVEM&instituto=IVEM`;
                 const ctrl = new AbortController();
-                const timeoutId = setTimeout(() => ctrl.abort(), 6000);
+                const timeoutId = setTimeout(() => ctrl.abort(), respDobBR ? 14000 : 6000);
                 const resp = await fetch(url, { signal: ctrl.signal });
                 clearTimeout(timeoutId);
 
@@ -3981,7 +4211,7 @@
                 const nomeEncontrado = String(hubOkR?.nome_da_pf || item?.aluno_nome || item?.nome || item?.dados?.nome || '').trim();
 
                 if (nomeEncontrado && nomeInput) {
-                    nomeInput.value = nomeEncontrado;
+                    travarCampoIdentidade('mat_resp_nome', true, nomeEncontrado);
                     if (statusEl) {
                         statusEl.style.display = 'block';
                         statusEl.style.color = '#059669';
@@ -4612,9 +4842,9 @@
                     if (isNomeNovo) {
                         inputNome.value = '';
                         inputNome.placeholder = 'Digite seu nome completo (obrigatório)';
+                        travarCampoIdentidade('mat_nome', false);
                     } else {
-                        inputNome.value = nomeAluno;
-                        inputNome.placeholder = 'Digite o nome completo';
+                        travarCampoIdentidade('mat_nome', true, nomeAluno);
                     }
                 }
                 preencher('mat_cpf', formatarCPF(cpfAluno));
@@ -4999,10 +5229,11 @@
                 if (isNovo) {
                     inputNome.value = '';
                     inputNome.placeholder = 'Digite seu nome completo (obrigatório)';
+                    travarCampoIdentidade('mat_nome', false);
                 } else {
-                    inputNome.value = currentStudentData.nome;
-                    inputNome.placeholder = 'Nome completo oficial';
+                    travarCampoIdentidade('mat_nome', true, currentStudentData.nome);
                 }
+                travarCampoIdentidade('mat_resp_nome', false);
             }
 
             preencher('mat_cpf', formatarCPF(currentStudentData.cpf));
@@ -5024,7 +5255,7 @@
             if (currentMatriculasList && currentMatriculasList.length > 0) {
                 const ultimaMat = currentMatriculasList[0];
                 if (ultimaMat.resp_cpf) preencher('mat_resp_cpf', formatarCPF(ultimaMat.resp_cpf));
-                if (ultimaMat.resp_nome) preencher('mat_resp_nome', ultimaMat.resp_nome);
+                if (ultimaMat.resp_nome) { preencher('mat_resp_nome', ultimaMat.resp_nome); travarCampoIdentidade('mat_resp_nome', true, ultimaMat.resp_nome); }
                 if (ultimaMat.resp_whatsapp) preencher('mat_resp_whatsapp', formatarTelefoneValor(ultimaMat.resp_whatsapp));
                 const pAnt = ultimaMat.grau_parentesco || ultimaMat.resp_parentesco || ultimaMat.parentesco;
                 if (pAnt) preencherSelect('mat_resp_parentesco', pAnt);
@@ -5121,18 +5352,14 @@
                 selectCid.appendChild(opt);
             });
 
-            // Determina a cidade a selecionar
+            // Determina a cidade a selecionar (SOMENTE se vier explícita no modo edição; NUNCA pré-seleciona sozinho)
             let cidParaSelecionar = '';
             if (cidadePreSelecionada && cidadesArr.some(c => c.toLowerCase() === String(cidadePreSelecionada).toLowerCase())) {
                 cidParaSelecionar = cidadesArr.find(c => c.toLowerCase() === String(cidadePreSelecionada).toLowerCase());
-            } else if (cidadesArr.length > 0) {
-                cidParaSelecionar = cidadesArr[0];
             }
 
-            if (cidParaSelecionar) {
-                selectCid.value = cidParaSelecionar;
-                carregarModalidadesDaCidade(cidParaSelecionar, pIdNum, targetModId, targetNucId);
-            }
+            selectCid.value = cidParaSelecionar || '';
+            carregarModalidadesDaCidade(selectCid.value, pIdNum, targetModId, targetNucId);
 
             selectCid.onchange = () => {
                 carregarModalidadesDaCidade(selectCid.value, pIdNum);
@@ -5563,6 +5790,18 @@
                     payload.telefone_emergencia = payload.contato_emergencia;
                 }
 
+                const _elNomeLock = document.getElementById('mat_nome');
+                if (_elNomeLock?.dataset?.lockedOfficial === '1' && _elNomeLock.dataset.lockedValue) {
+                    payload.nome = _elNomeLock.dataset.lockedValue;
+                    payload.aluno_nome = _elNomeLock.dataset.lockedValue;
+                }
+                const _elRespLock = document.getElementById('mat_resp_nome');
+                if (_elRespLock?.dataset?.lockedOfficial === '1' && _elRespLock.dataset.lockedValue) {
+                    payload.resp_nome = _elRespLock.dataset.lockedValue;
+                }
+                payload.altura = sanitizarNumeroMedida(payload.altura);
+                payload.peso = sanitizarNumeroMedida(payload.peso);
+
                 // Parentesco do Responsável: Garante envio com ambas as chaves para N8N e Supabase
                 const parentescoVal = document.getElementById('mat_resp_parentesco')?.value || payload.resp_parentesco || payload.grau_parentesco || '';
                 payload.grau_parentesco = parentescoVal;
@@ -5860,19 +6099,17 @@
 
                 // 1. Validação estrita do Nome Completo
                 const nomeInput = document.getElementById('mat_nome');
-                const nomeVal = (nomeInput?.value || '').trim();
-                if (!nomeVal || nomeVal.toLowerCase() === 'novo participante') {
-                    alert('Por favor, informe seu nome completo oficial para prosseguir com a matrícula.');
-                    nomeInput?.focus();
-                    return false;
+                if (nomeInput?.dataset?.lockedOfficial === '1' && nomeInput.dataset.lockedValue) {
+                    nomeInput.value = nomeInput.dataset.lockedValue;
+                } else {
+                    const valNome = validarNome(nomeInput?.value);
+                    if (!valNome.valido) {
+                        alert(valNome.erro);
+                        nomeInput?.focus();
+                        return false;
+                    }
+                    nomeInput.value = valNome.nome;
                 }
-                const valNome = validarNome(nomeVal);
-                if (!valNome.valido) {
-                    alert(valNome.erro);
-                    nomeInput?.focus();
-                    return false;
-                }
-                nomeInput.value = valNome.nome;
 
                 // 2. Validação da Data de Nascimento e Faixa Etária Oficial do Projeto
                 const nascInput = document.getElementById('mat_nasc');
@@ -5961,13 +6198,17 @@
                 const blocoResp = document.getElementById('blocoResponsavel');
                 if (blocoResp && blocoResp.style.display !== 'none') {
                     const respNomeEl = document.getElementById('mat_resp_nome');
-                    const valRespNome = validarNome(respNomeEl?.value);
-                    if (!valRespNome.valido) {
-                        alert('Responsável Legal: ' + valRespNome.erro);
-                        respNomeEl?.focus();
-                        return false;
+                    if (respNomeEl?.dataset?.lockedOfficial === '1' && respNomeEl.dataset.lockedValue) {
+                        respNomeEl.value = respNomeEl.dataset.lockedValue;
+                    } else {
+                        const valRespNome = validarNome(respNomeEl?.value);
+                        if (!valRespNome.valido) {
+                            alert('Responsável Legal: ' + valRespNome.erro);
+                            respNomeEl?.focus();
+                            return false;
+                        }
+                        respNomeEl.value = valRespNome.nome;
                     }
-                    respNomeEl.value = valRespNome.nome;
 
                     const respCpfEl = document.getElementById('mat_resp_cpf');
                     const cleanRespCpf = (respCpfEl?.value || '').replace(/\D/g, '');
@@ -5995,6 +6236,13 @@
             }
 
             if (passo === 3) {
+                const selCidVal = document.getElementById('select_cidade_filtro');
+                if (selCidVal && !selCidVal.value) {
+                    animarErroCampo(selCidVal);
+                    alert('Por favor, selecione primeiro a Cidade desejada.');
+                    selCidVal.focus();
+                    return false;
+                }
                 if (!document.getElementById('hidden_modalidade_id')?.value) {
                     alert('Por favor, selecione uma modalidade esportiva desejada.');
                     return false;
@@ -6903,8 +7151,8 @@
                 }
                 preencher('mat_nome_social', mat.nome_social || ex.nome_social || '');
                 preencher('mat_contato_emergencia', formatarTelefoneValor(mat.contato_emergencia || mat.telefone_emergencia || ex.contato_emergencia || ex.telefone_emergencia || ''));
-                preencher('mat_altura', mat.altura || ex.altura || '');
-                preencher('mat_peso', mat.peso || ex.peso || '');
+                preencher('mat_altura', sanitizarNumeroMedida(mat.altura || ex.altura || ''));
+                preencher('mat_peso', sanitizarNumeroMedida(mat.peso || ex.peso || ''));
                 const normSit = v => String(v || '').trim().toLowerCase() === 'empregado' ? 'CLT' : v;
                 preencherSelect('mat_situacao_profissional', normSit(mat.situacao_profissional || mat.profissao || ex.situacao_profissional || ''));
                 preencherSelect('mat_renda_familiar', mat.renda_familiar || mat.faixa_salarial || ex.renda_familiar || '');
@@ -6941,7 +7189,7 @@
                     const r = _origCfg.apply(this, [item, isEvento]);
                     resetOfficialQuestions();
                     const selTurno = document.getElementById('mat_turno');
-                    if (selTurno) selTurno.required = !isEvento;
+                    if (selTurno) selTurno.required = false;
                     return r;
                 };
             }
@@ -7020,7 +7268,7 @@
                 const modNome = clean(resolvido.modNome || d?.modalidade_nome || d?.modalidade_percurso);
                 const catNome = clean(d?.categoria || d?.distancia_km || '');
                 const cidTreino = clean(resolvido.cidTreino || d?.cidade_treino || meta.defaultCidade);
-                const turno = clean(d?.turno) || 'Manhã';
+                const turno = clean(d?.turno);
 
                 const nAluno = clean(d?.aluno_nome || d?.nome || (typeof currentStudentData !== 'undefined' && currentStudentData?.nome));
                 const nSocial = clean(d?.nome_social || ex.nome_social);
@@ -7366,7 +7614,7 @@
                     ${qrRenderHtml}
                     <div style="font-size:7.6pt;line-height:1.45;">
                         <div style="font-weight:700;font-size:8.2pt;">AUTENTICAÇÃO DIGITAL OFICIAL (QR CODE ESCANEÁVEL)</div>
-                        <div>Protocolo: <strong>${esc(protocolo)}</strong> &nbsp;•&nbsp; Emitido em: ${stamp}</div>
+                        <div>Protocolo: <strong>${esc(protocolo)}</strong></div>
                         <div style="font-family:monospace;font-size:7pt;color:#374151;word-break:break-all;">${esc(qrUrl)}</div>
                     </div>
                 </div>
@@ -7377,7 +7625,7 @@
                     <div class="aceite-box">
                         <div style="font-weight:700;margin-bottom:2px;">ACEITE ELETRÔNICO DO BENEFICIÁRIO / RESPONSÁVEL LEGAL</div>
                         <div>Declarante: <strong>${hasResp && nResp ? esc(nResp) + ' (CPF ' + esc(cResp) + ')' : esc(nAluno || 'Beneficiário') + ' (CPF ' + esc(cAluno) + ')'}</strong></div>
-                        <div>Data e Hora do Aceite Eletrônico: ${createdStr} &nbsp;•&nbsp; Protocolo: ${esc(protocolo)} &nbsp;•&nbsp; Status: <strong>ACEITE ELETRÔNICO CONFIRMADO</strong></div>
+                        <div>Protocolo: ${esc(protocolo)} &nbsp;•&nbsp; Status: <strong>ACEITE ELETRÔNICO CONFIRMADO</strong></div>
                     </div>
                 </div>
 

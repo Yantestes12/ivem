@@ -2618,7 +2618,7 @@
 
     </main>
 
-    <!-- ── MODAL: SOLICITAR EDIÇÃO AO PEDAGÓGICO (APÓS 6 HORAS) ── -->
+    <!-- ── MODAL: Solicitar edição (APÓS 6 HORAS) ── -->
     <div class="modal-overlay" id="modalSolicitarEdicao">
         <div class="modal-card">
             <div class="modal-header-icon">
@@ -2626,7 +2626,7 @@
             </div>
             <h3 class="modal-title">Solicitar Alteração de Cadastro</h3>
             <p class="modal-desc" id="modalSolicitarDesc">
-                O prazo de edição direta e imediata (6 horas) já encerrou para a matrícula <strong id="modalMatriculaId">#000000</strong>. Para preservar a segurança e o planejamento pedagógico, informe abaixo o que deseja alterar para análise da Coordenação da IVEM.
+                Informe abaixo o que deseja alterar na matrícula <strong id="modalMatriculaId">#000000</strong> para análise da Coordenação.
             </p>
 
             <div class="form-group">
@@ -2663,7 +2663,7 @@
          ========================================================================== -->
     <script>
         // ── CONTROLE AUTOMÁTICO DE VERSÃO & LIMPEZA DE CACHE ──
-        const APP_BUILD_VERSION = '2026.11.30_ivem_ux_motion_v4';
+        const APP_BUILD_VERSION = '2026.11.30_ivem_ux_motion_v5';
         try {
             const lastVer = localStorage.getItem('ivem_app_version');
             if (lastVer !== APP_BUILD_VERSION) {
@@ -4494,9 +4494,7 @@
                     const dataDigitada = inputNascNovo ? inputNascNovo.value.trim() : '';
 
                     if (!dataDigitada) {
-                        mostrarFeedback('info', foiLocalizado
-                            ? 'Participante identificado! Informe a Data de Nascimento para localizar as vagas compatíveis.'
-                            : 'Não encontramos cadastro anterior para o CPF ' + formatarCPF(cpfNum) + '. Se este documento está correto, informe sua Data de Nascimento para continuar:');
+                        if (foiLocalizado) { mostrarFeedback('info', 'Participante identificado! Informe a Data de Nascimento para localizar as vagas compatíveis.'); } else { esconderFeedback(); }
                         if (inputNascNovo) inputNascNovo.focus();
                         return; // Interrompe aguardando o participante informar a data
                     } else {
@@ -4718,21 +4716,11 @@
                         </button>
                     `;
                 } else {
-                    bannerHtml = isEventoItem ? `
-                        <div class="window-edit-banner window-edit-locked">
-                            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/></svg>Inscrição Confirmada em Evento Oficial</span>
-                            <span style="font-size: 11px;">Para alterações, acione o pedagógico</span>
-                        </div>
-                    ` : `
-                        <div class="window-edit-banner window-edit-locked">
-                            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Prazo de edição expirado (+6 horas)</span>
-                            <span style="font-size: 11px;">Solicite alteração à coordenação</span>
-                        </div>
-                    `;
+                    bannerHtml = '';
                     botaoAcaoHtml = `
                         <button type="button" class="btn-request-action" onclick="abrirModalSolicitacao('${escapeQuotes(matId)}', '${escapeQuotes(item.aluno_nome || currentStudentData.nome)}')">
                             <i data-lucide="help-circle" style="width: 15px; height: 15px;"></i>
-                            <span>Solicitar Edição ao Pedagógico</span>
+                            <span>Solicitar edição</span>
                         </button>
                     `;
                 }
@@ -6408,7 +6396,7 @@
             if (descEl) {
                 descEl.innerHTML = isEvModal
                     ? `Esta inscrição pertence ao evento oficial <strong id="modalMatriculaId">#${escapeHTML(String(displayIdModal))}</strong>. Informe abaixo o que deseja alterar para análise da Coordenação Pedagógica do IVEM.`
-                    : `O prazo de edição direta e imediata (6 horas) já encerrou para a matrícula <strong id="modalMatriculaId">#${escapeHTML(String(displayIdModal))}</strong>. Para preservar a segurança e o planejamento pedagógico, informe abaixo o que deseja alterar para análise da Coordenação Pedagógica do IVEM.`;
+                    : `Informe abaixo o que deseja alterar na matrícula <strong id="modalMatriculaId">#${escapeHTML(String(displayIdModal))}</strong> para análise da Coordenação.`;
             } else {
                 const lbl = document.getElementById('modalMatriculaId');
                 if (lbl) lbl.textContent = '#' + displayIdModal;

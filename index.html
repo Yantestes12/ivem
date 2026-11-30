@@ -1537,7 +1537,10 @@
 
         .integra-dob-shell.is-readonly {
             background: #f8fafc;
-            opacity: 0.88;
+            opacity: 0.92;
+            pointer-events: none;
+            user-select: none;
+            cursor: not-allowed;
         }
 
         .integra-dob-segments {
@@ -2663,7 +2666,7 @@
          ========================================================================== -->
     <script>
         // ── CONTROLE AUTOMÁTICO DE VERSÃO & LIMPEZA DE CACHE ──
-        const APP_BUILD_VERSION = '2026.11.30_ivem_ram_v6';
+        const APP_BUILD_VERSION = '2026.11.30_ivem_ram_v7';
         try {
             const lastVer = localStorage.getItem('ivem_app_version');
             if (lastVer !== APP_BUILD_VERSION) {
@@ -3713,10 +3716,17 @@
             }
 
             const syncLock = () => {
-                const locked = Boolean(orig.readOnly || orig.disabled);
+                const locked = Boolean(orig.readOnly || orig.disabled || orig.dataset.lockedOfficial === '1');
                 [segD, segM, segY].forEach(el => {
-                    el.readOnly = orig.readOnly;
+                    el.readOnly = locked;
                     el.disabled = orig.disabled;
+                    if (locked) {
+                        el.setAttribute('tabindex', '-1');
+                        el.setAttribute('aria-readonly', 'true');
+                    } else {
+                        el.removeAttribute('tabindex');
+                        el.removeAttribute('aria-readonly');
+                    }
                 });
                 shell.classList.toggle('is-readonly', locked);
             };
@@ -3724,6 +3734,10 @@
             mo.observe(orig, { attributes: true, attributeFilter: ['readonly', 'disabled'] });
 
             function handlePaste(e) {
+                if (orig.readOnly || orig.disabled || orig.dataset.lockedOfficial === '1') {
+                    e.preventDefault();
+                    return;
+                }
                 const txt = (e.clipboardData || window.clipboardData)?.getData('text') || '';
                 const trimmed = txt.trim();
                 if (/^\d{4}-\d{2}-\d{2}/.test(trimmed) || /^\d{2}\/\d{2}\/\d{4}/.test(trimmed) || trimmed.replace(/\D/g, '').length === 8) {
@@ -3828,11 +3842,27 @@
             return out.slice(0, 6);
         }
 
-        function travarCampoIdentidadeReal(id, travar, valorOficial) {
+        function normalizarDataISOEstrita(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            if (/^\d{2}\/\d{2}\/\d{4}/.test(s)) {
+                const parts = s.slice(0, 10).split('/');
+                return parts[2] + '-' + parts[1] + '-' + parts[0];
+            }
+            const dig = s.replace(/\D/g, '');
+            if (dig.length === 8) {
+                return dig.slice(4, 8) + '-' + dig.slice(2, 4) + '-' + dig.slice(0, 2);
+            }
+            return '';
+        }
+
+        function travarCampoIdentidadeReal(id, travar, valorOficial, opcoes) {
             const el = document.getElementById(id);
             if (!el) return;
             const txtOficial = String(valorOficial !== undefined && valorOficial !== null ? valorOficial : (el.value || '')).trim();
             const deveTravar = Boolean(travar && txtOficial && txtOficial.toLowerCase() !== 'novo participante');
+            const ocultarAviso = Boolean(id === 'mat_nasc' || id === 'mat_resp_data_nasc' || (opcoes && opcoes.semAviso));
 
             let avisoEl = document.getElementById(id + '_aviso_travado');
             if (deveTravar) {
@@ -3845,13 +3875,26 @@
                 el.setAttribute('tabindex', '-1');
                 el.setAttribute('aria-readonly', 'true');
                 el.classList.add('is-identity-locked');
-                if (!avisoEl) {
-                    avisoEl = document.createElement('div');
-                    avisoEl.id = id + '_aviso_travado';
-                    avisoEl.className = 'identity-lock-note';
-                    el.insertAdjacentElement('afterend', avisoEl);
+                const dobShellSync = el.parentElement ? el.parentElement.querySelector('.integra-dob-shell') : null;
+                if (dobShellSync) {
+                    dobShellSync.classList.add('is-readonly');
+                    dobShellSync.querySelectorAll('input').forEach(seg => {
+                        seg.readOnly = true;
+                        seg.setAttribute('tabindex', '-1');
+                        seg.setAttribute('aria-readonly', 'true');
+                    });
                 }
-                avisoEl.textContent = 'Nome confirmado na consulta oficial (bloqueado para edição).';
+                if (ocultarAviso) {
+                    if (avisoEl) avisoEl.remove();
+                } else {
+                    if (!avisoEl) {
+                        avisoEl = document.createElement('div');
+                        avisoEl.id = id + '_aviso_travado';
+                        avisoEl.className = 'identity-lock-note';
+                        el.insertAdjacentElement('afterend', avisoEl);
+                    }
+                    avisoEl.textContent = 'Nome confirmado na consulta oficial (bloqueado para edição).';
+                }
             } else {
                 delete el.dataset.lockedOfficial;
                 delete el.dataset.lockedValue;
@@ -3861,6 +3904,15 @@
                 el.removeAttribute('aria-readonly');
                 el.readOnly = false;
                 el.removeAttribute('readonly');
+                const dobShellUnlock = el.parentElement ? el.parentElement.querySelector('.integra-dob-shell') : null;
+                if (dobShellUnlock) {
+                    dobShellUnlock.classList.remove('is-readonly');
+                    dobShellUnlock.querySelectorAll('input').forEach(seg => {
+                        seg.readOnly = false;
+                        seg.removeAttribute('tabindex');
+                        seg.removeAttribute('aria-readonly');
+                    });
+                }
                 if (avisoEl) avisoEl.remove();
             }
         }
@@ -3873,7 +3925,9 @@
                 f.addEventListener('reset', () => {
                     setTimeout(() => {
                         travarCampoIdentidadeReal('mat_nome', false);
+                        travarCampoIdentidadeReal('mat_nasc', false);
                         travarCampoIdentidadeReal('mat_resp_nome', false);
+                        travarCampoIdentidadeReal('mat_resp_data_nasc', false);
                     }, 0);
                 });
             });
@@ -3924,6 +3978,25 @@
                         el.readOnly = true;
                     }
                 });
+            });
+
+            // 2b. Escudo de trava oficial na Data de Nascimento confirmada (sem aviso extra)
+            ['mat_nasc', 'mat_resp_data_nasc'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el || el.dataset.v7DobLockBound === '1') return;
+                el.dataset.v7DobLockBound = '1';
+                const enforceDobLock = () => {
+                    if (el.dataset.lockedOfficial === '1') {
+                        const lockedVal = el.dataset.lockedValue || '';
+                        if (lockedVal && el.value !== lockedVal) {
+                            el.value = lockedVal;
+                        }
+                        el.readOnly = true;
+                        el.setAttribute('readonly', 'readonly');
+                    }
+                };
+                el.addEventListener('input', enforceDobLock);
+                el.addEventListener('change', enforceDobLock);
             });
 
             // 3. Altura e Peso: apenas números (e vírgula decimal), sem letras, totalmente opcionais
@@ -3999,7 +4072,7 @@
                 respNascEl.addEventListener('change', () => {
                     const rCpf = (respCpfEl.value || '').replace(/\D/g, '');
                     const rNomeEl = document.getElementById('mat_resp_nome');
-                    if (rCpf.length === 11 && respNascEl.value && rNomeEl?.dataset?.lockedOfficial !== '1' && typeof consultarCPFResponsavel === 'function') {
+                    if (rCpf.length === 11 && respNascEl.value && (rNomeEl?.dataset?.lockedOfficial !== '1' || respCpfEl?.dataset?.dobMismatch === '1') && typeof consultarCPFResponsavel === 'function') {
                         consultarCPFResponsavel(rCpf);
                     }
                 });
@@ -4268,9 +4341,14 @@
                         respCpf._timer = setTimeout(() => consultarCPFResponsavel(raw), 300);
                     } else {
                         const rNomeUnlock = document.getElementById('mat_resp_nome');
+                        if (respCpf?.dataset?.dobMismatch) delete respCpf.dataset.dobMismatch;
                         if (rNomeUnlock?.dataset?.lockedOfficial === '1') {
                             travarCampoIdentidade('mat_resp_nome', false);
                             rNomeUnlock.value = '';
+                        }
+                        const rNascUnlock = document.getElementById('mat_resp_data_nasc');
+                        if (rNascUnlock?.dataset?.lockedOfficial === '1') {
+                            travarCampoIdentidade('mat_resp_data_nasc', false);
                         }
                         if (statusEl) {
                             statusEl.style.display = 'none';
@@ -4357,10 +4435,44 @@
 
                 const json = await resp.json();
                 const item = Array.isArray(json) ? json[0] : json;
+                const respCpfField = document.getElementById('mat_resp_cpf');
+                const respNascField = document.getElementById('mat_resp_data_nasc');
                 const hubRawR = (item?.result && typeof item.result === 'object') ? item.result : null;
                 const hubOkR = (hubRawR && hubRawR.status !== false && hubRawR.return !== 'NOK') ? hubRawR : null;
                 const dados = { ...(typeof item?.dados === 'object' && item.dados ? item.dados : {}), ...(typeof item === 'object' && item ? item : {}), ...(hubOkR || {}) };
+                
+                const nascRespOficialIso = normalizarDataISOEstrita(hubOkR?.data_nascimento || item?.data_nascimento || item?.dados_recentes?.data_nascimento || '');
+                const respNascIso = normalizarDataISOEstrita(respNascVal);
+                const msgErroHubR = String(item?.hub_mensagem || item?.mensagem || hubRawR?.message || '');
+                const houveDivergenciaResp = Boolean(
+                    item?.data_divergente === true ||
+                    item?.hub_status === 'dob_mismatch' ||
+                    (respNascIso && nascRespOficialIso && respNascIso !== nascRespOficialIso) ||
+                    (respNascIso && (item?.hub_status === 'nok' || hubRawR?.return === 'NOK') && /data|nasc|divergent/i.test(msgErroHubR))
+                );
+
+                if (houveDivergenciaResp) {
+                    if (respCpfField) respCpfField.dataset.dobMismatch = '1';
+                    if (nomeInput) {
+                        travarCampoIdentidade('mat_resp_nome', false);
+                        nomeInput.value = '';
+                    }
+                    if (respNascField?.dataset?.lockedOfficial === '1') {
+                        travarCampoIdentidade('mat_resp_data_nasc', false);
+                    }
+                    if (statusEl) {
+                        statusEl.style.display = 'block';
+                        statusEl.style.color = '#b91c1c';
+                        statusEl.textContent = 'A data de nascimento do responsável não confere com este CPF. Confira o dia, mês e ano.';
+                    }
+                    return;
+                }
+                if (respCpfField?.dataset?.dobMismatch) delete respCpfField.dataset.dobMismatch;
+
                 const nomeEncontrado = String(hubOkR?.nome_da_pf || item?.aluno_nome || item?.nome || item?.dados?.nome || '').trim();
+                if (nascRespOficialIso && respNascField) {
+                    travarCampoIdentidade('mat_resp_data_nasc', true, nascRespOficialIso, { semAviso: true });
+                }
 
                 if (nomeEncontrado && nomeInput) {
                     travarCampoIdentidade('mat_resp_nome', true, nomeEncontrado);
@@ -4463,21 +4575,44 @@
                     return;
                 }
 
-                // Se ainda não há nome na base local, consulta a Receita enviando data_nascimento (DD/MM/AAAA)
-                let { dadosAluno, matriculasEncontradas, nomeAluno, temNomeBanco } = _lastCpfCache;
-                if (!temNomeBanco) {
+                // Valida rigorosamente a data de nascimento digitada contra a Receita / cadastro oficial (bloqueando ano/mês/dia divergente)
+                let { dadosAluno, matriculasEncontradas, nomeAluno, temNomeBanco, nascConfirmadaOficial } = _lastCpfCache;
+                const isoDigitada = normalizarDataISOEstrita(dataDigitada);
+                let dataFinalConfirmada = nascConfirmadaOficial || isoDigitada || dataDigitada;
+
+                if (!nascConfirmadaOficial || nascConfirmadaOficial !== isoDigitada) {
                     _isConsultandoCPF = true;
                     const btnConsultar = document.getElementById('btnConsultarCPF');
                     if (btnConsultar) btnConsultar.disabled = true;
-                    mostrarFeedback('loading', 'Confirmando dados oficiais...');
+                    mostrarFeedback('loading', 'Confirmando CPF e data de nascimento...');
                     try {
-                        const pD = dataDigitada.split('-');
+                        const pD = (isoDigitada || dataDigitada).split('-');
                         const dataBR = pD.length === 3 ? `${pD[2]}/${pD[1]}/${pD[0]}` : dataDigitada;
                         const urlHub2 = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}&data_nascimento=${encodeURIComponent(dataBR)}&instituicao=IVEM&instituto=IVEM&t=${Date.now()}`;
                         const resHub2 = await consultarReceitaComRetry(urlHub2);
                         if (resHub2) {
                             const item2 = Array.isArray(resHub2) ? resHub2[0] : resHub2;
                             const hubRaw2 = (item2?.result && typeof item2.result === 'object') ? item2.result : null;
+                            const msgErro2 = String(item2?.hub_mensagem || item2?.mensagem || hubRaw2?.message || '');
+                            const isoRetornada2 = normalizarDataISOEstrita(
+                                (hubRaw2 && hubRaw2.status !== false && hubRaw2.return !== 'NOK' ? hubRaw2.data_nascimento : '') ||
+                                item2?.data_nascimento ||
+                                item2?.dados_recentes?.data_nascimento ||
+                                ''
+                            );
+                            const divergente2 = Boolean(
+                                item2?.data_divergente === true ||
+                                item2?.hub_status === 'dob_mismatch' ||
+                                (isoDigitada && isoRetornada2 && isoDigitada !== isoRetornada2) ||
+                                ((item2?.hub_status === 'nok' || hubRaw2?.return === 'NOK') && /data|nasc|divergent/i.test(msgErro2))
+                            );
+
+                            if (divergente2) {
+                                mostrarFeedback('error', 'A data de nascimento informada não confere com este CPF. Confira o dia, mês e ano digitados.');
+                                if (inputNascNovo) inputNascNovo.focus();
+                                return;
+                            }
+
                             const hubOk2 = (hubRaw2 && hubRaw2.status !== false && hubRaw2.return !== 'NOK') ? hubRaw2 : null;
                             const nomeRetornado = String(hubOk2?.nome_da_pf || item2?.aluno_nome || item2?.nome || item2?.dados?.nome || '').trim();
                             if (nomeRetornado) {
@@ -4486,6 +4621,10 @@
                                 nomeAluno = nomeRetornado;
                                 temNomeBanco = nomeRetornado;
                             }
+                            if (isoRetornada2) {
+                                dataFinalConfirmada = isoRetornada2;
+                                _lastCpfCache.nascConfirmadaOficial = isoRetornada2;
+                            }
                             if (item2?.dados_recentes) {
                                 dadosAluno = { ...(dadosAluno || {}), dados_recentes: item2.dados_recentes };
                                 _lastCpfCache.dadosAluno = dadosAluno;
@@ -4493,8 +4632,16 @@
                         }
                     } finally {
                         _isConsultandoCPF = false;
+                        const btnConsultar = document.getElementById('btnConsultarCPF');
                         if (btnConsultar) btnConsultar.disabled = false;
                     }
+                }
+
+                const idadeConfirmada = calcularIdade(dataFinalConfirmada);
+                if (minGlobal !== null && idadeConfirmada !== null && idadeConfirmada < minGlobal) {
+                    mostrarFeedback('error', `A idade mínima permitida nos projetos ativos é de ${minGlobal} anos completos.`);
+                    if (inputNascNovo) inputNascNovo.focus();
+                    return;
                 }
 
                 currentMatriculasList = (currentMatriculasList && currentMatriculasList.length > 0)
@@ -4503,16 +4650,16 @@
                 currentStudentData = {
                     cpf: cpfNum,
                     nome: nomeAluno,
-                    data_nascimento: dataDigitada,
-                    idade: idadeVal,
+                    data_nascimento: dataFinalConfirmada,
+                    idade: idadeConfirmada !== null ? idadeConfirmada : idadeVal,
                     dados_recentes: dadosAluno?.dados_recentes || {},
                     projetos_inscritos_ids: dadosAluno?.projetos_inscritos_ids || matriculasEncontradas.map(m => m.projeto_id).filter(Boolean),
                     origem_consultada: Boolean(temNomeBanco || matriculasEncontradas.length > 0),
                     nome_oficial: temNomeBanco ? nomeAluno : null,
-                    nasc_oficial: dataDigitada
+                    nasc_oficial: dataFinalConfirmada
                 };
 
-                mostrarFeedback('success', temNomeBanco ? `Identificado: ${nomeAluno}` : `Data confirmada (${idadeVal} anos)! Redirecionando...`);
+                mostrarFeedback('success', temNomeBanco ? `Identificado: ${nomeAluno}` : `Data confirmada (${idadeConfirmada ?? idadeVal} anos)! Redirecionando...`);
                 setTimeout(() => apresentarPainelDoAluno(), 200);
                 return;
             }
@@ -4632,7 +4779,8 @@
                     dadosAluno,
                     matriculasEncontradas,
                     nomeAluno,
-                    temNomeBanco
+                    temNomeBanco,
+                    nascConfirmadaOficial: normalizarDataISOEstrita(nascAluno) || null
                 };
 
                 // Se não há data de nascimento no cadastro (novo participante ou não retornado pela Receita):
@@ -4662,7 +4810,9 @@
                             if (inputNascNovo) inputNascNovo.focus();
                             return;
                         }
-                        nascAluno = dataDigitada;
+                        // Reexecuta pelo validador oficial de data de nascimento acima para conferir ano/mês/dia na Receita
+                        _isConsultandoCPF = false;
+                        return await executarConsultaCPF(cpfNum);
                     }
                 }
 
@@ -4989,6 +5139,8 @@
                 }
                 preencher('mat_cpf', formatarCPF(cpfAluno));
                 preencher('mat_nasc', formatarDataInput(nascAluno));
+                if (nascAluno) travarCampoIdentidade('mat_nasc', true, formatarDataInput(nascAluno), { semAviso: true });
+                else travarCampoIdentidade('mat_nasc', false);
 
                 // Dispara recálculo de idade e exibição do bloco de responsável
                 const evNasc = new Event('change');
@@ -5380,6 +5532,8 @@
 
             if (currentStudentData.data_nascimento) {
                 preencher('mat_nasc', formatarDataInput(currentStudentData.data_nascimento));
+            if (currentStudentData?.data_nascimento) travarCampoIdentidade('mat_nasc', true, formatarDataInput(currentStudentData.data_nascimento), { semAviso: true });
+            else travarCampoIdentidade('mat_nasc', false);
                 const ev = new Event('change');
                 document.getElementById('mat_nasc')?.dispatchEvent(ev);
             }
@@ -7165,6 +7319,10 @@
         }
     
         function resetarParaConsulta() {
+            travarCampoIdentidade('mat_nasc', false);
+            travarCampoIdentidade('mat_resp_data_nasc', false);
+            const rCpfReset = document.getElementById('mat_resp_cpf');
+            if (rCpfReset?.dataset?.dobMismatch) delete rCpfReset.dataset.dobMismatch;
             document.getElementById('participantHub').style.display = 'none';
             document.getElementById('formEnrollmentWrapper').style.display = 'none';
             document.getElementById('paneSucessoFinal').style.display = 'none';

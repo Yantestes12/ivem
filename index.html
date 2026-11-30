@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IVEM — Portal Oficial de Matrícula e Inscrição</title>
+    <title>IVEM | Portal Oficial de Matrícula e Inscrição</title>
     <!-- Cache-Busting Anti-Cache Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -1287,6 +1287,412 @@
             background: linear-gradient(90deg, transparent 0%, currentColor 50%, transparent 100%);
             animation: portalSkeletonShimmer 1.2s ease-in-out infinite;
         }
+    
+        /* ── INTEGRA MOTION & SEGMENTED DOB UX UPGRADE (2026.11.30 v3) ── */
+        :root {
+            --dob-accent: #cb0615;
+            --dob-accent-dark: #98040f;
+            --dob-accent-soft: rgba(203, 6, 21, 0.06);
+            --dob-accent-border: rgba(203, 6, 21, 0.24);
+            --dob-accent-ring: rgba(203, 6, 21, 0.13);
+            --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes portalSurfaceIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes dobCardReveal {
+            from { opacity: 0; transform: translateY(-5px) scale(0.992); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes stepSlideForward {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes stepSlideBack {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes tileRiseIn {
+            from { opacity: 0; transform: translateY(7px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pillSpringIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pillValueSwap {
+            0% { transform: scale(0.95); }
+            55% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes feedbackMsgSwap {
+            from { opacity: 0.45; transform: translateY(2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes integraFieldShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            45% { transform: translateX(5px); }
+            70% { transform: translateX(-3px); }
+            88% { transform: translateX(2px); }
+        }
+
+        /* Substitui transition: all por propriedades explícitas leves */
+        .minimal-card {
+            transition: border-color 0.2s var(--ease-out-quint), box-shadow 0.2s var(--ease-out-quint), background-color 0.2s var(--ease-out-quint);
+        }
+        .cpf-field-native,
+        .field-input,
+        .field-select {
+            transition: border-color 0.18s var(--ease-out-quint), box-shadow 0.18s var(--ease-out-quint), background-color 0.18s var(--ease-out-quint);
+        }
+
+        .cpf-input-wrapper {
+            transition: border-color 0.18s var(--ease-out-quint), box-shadow 0.18s var(--ease-out-quint);
+        }
+        .cpf-input-wrapper.is-cpf-valid .cpf-field-native {
+            border-color: var(--dob-accent);
+        }
+
+        #cardConsultaCPF,
+        #participantHub,
+        #formEnrollmentWrapper,
+        #paneSucessoFinal {
+            animation: portalSurfaceIn 0.26s var(--ease-out-quint) both;
+        }
+
+        .form-pane.active.step-anim-fwd {
+            animation: stepSlideForward 0.22s var(--ease-out-quint) both;
+        }
+        .form-pane.active.step-anim-bwd {
+            animation: stepSlideBack 0.22s var(--ease-out-quint) both;
+        }
+
+        /* Barra de progresso acelerada por GPU (scaleX sem reflow de layout) */
+        #formProgressBar {
+            width: 100% !important;
+            transform-origin: left center;
+            transform: scaleX(var(--progress-ratio, 0.25));
+            transition: transform 0.26s var(--ease-out-quint) !important;
+            will-change: transform;
+        }
+
+        /* ── Harmonização Editorial do Cabeçalho da Ficha (AUNI / IVEM) ── */
+        .wizard-step-tracker {
+            gap: 12px;
+            margin-bottom: 10px;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        #btnCancelarInscricao {
+            flex-shrink: 0;
+        }
+        .wizard-progress-bar-track {
+            background: var(--border-pencil, #e2e8f0);
+        }
+        .wizard-progress-bar-fill {
+            background: var(--dob-accent) !important;
+        }
+
+        /* Escalonamento orgânico desacelerado nos cards */
+        .project-tile,
+        .history-card-item,
+        .modalidade-sport-card,
+        .nucleo-square-tile {
+            animation: tileRiseIn 0.24s var(--ease-out-quint) both;
+            transition: transform 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), box-shadow 0.18s var(--ease-out-quint), background-color 0.18s var(--ease-out-quint);
+        }
+        .project-tile:nth-child(1), .history-card-item:nth-child(1), .modalidade-sport-card:nth-child(1), .nucleo-square-tile:nth-child(1) { animation-delay: 0ms; }
+        .project-tile:nth-child(2), .history-card-item:nth-child(2), .modalidade-sport-card:nth-child(2), .nucleo-square-tile:nth-child(2) { animation-delay: 42ms; }
+        .project-tile:nth-child(3), .history-card-item:nth-child(3), .modalidade-sport-card:nth-child(3), .nucleo-square-tile:nth-child(3) { animation-delay: 76ms; }
+        .project-tile:nth-child(4), .history-card-item:nth-child(4), .modalidade-sport-card:nth-child(4), .nucleo-square-tile:nth-child(4) { animation-delay: 102ms; }
+        .project-tile:nth-child(n+5), .history-card-item:nth-child(n+5), .modalidade-sport-card:nth-child(n+5), .nucleo-square-tile:nth-child(n+5) { animation-delay: 118ms; }
+
+        @media (hover: hover) and (pointer: fine) {
+            .project-tile:hover:not(.disabled):not(.enrolled-active),
+            .modalidade-sport-card:hover,
+            .nucleo-square-tile:hover:not(.esgotado) {
+                transform: translateY(-2px);
+            }
+            .btn-primary-clean:active:not(:disabled),
+            .btn-secondary-clean:active:not(:disabled) {
+                transform: scale(0.985);
+            }
+        }
+
+        @media (hover: none) {
+            .project-tile:hover,
+            .modalidade-sport-card:hover,
+            .nucleo-square-tile:hover {
+                transform: none;
+            }
+            .btn-primary-clean:active:not(:disabled),
+            .btn-secondary-clean:active:not(:disabled),
+            .project-tile:active:not(.disabled):not(.enrolled-active),
+            .modalidade-sport-card:active,
+            .nucleo-square-tile:active:not(.esgotado) {
+                transform: scale(0.985);
+            }
+        }
+
+        /* Banner de feedback com ícone perfeitamente proporcional (sem esmagar em mobile) */
+        .feedback-banner {
+            position: relative;
+            align-items: center;
+            gap: 10px;
+            transition: opacity 0.2s var(--ease-out-quint), transform 0.2s var(--ease-out-quint);
+        }
+        #feedbackIcon,
+        .feedback-banner > svg,
+        .feedback-banner > i {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+        }
+        #feedbackText.msg-swap {
+            animation: feedbackMsgSwap 0.22s var(--ease-out-quint);
+        }
+
+        .dob-step-card {
+            background: var(--dob-accent-soft);
+            border: 1px solid var(--dob-accent-border);
+            border-radius: 12px;
+            padding: 14px 15px;
+            margin-bottom: 14px;
+            animation: dobCardReveal 0.24s var(--ease-out-quint) both;
+        }
+
+        .dob-step-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Eyebrow editorial limpo (sem caixa de pílula concorrendo com a idade) */
+        .dob-step-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.055em;
+            text-transform: uppercase;
+            color: var(--dob-accent-dark);
+            padding: 0;
+        }
+
+        .dob-step-change-cpf {
+            background: none;
+            border: none;
+            color: var(--dob-accent-dark);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+
+        .integra-dob-shell {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+            min-height: 46px;
+            background: #ffffff;
+            border: 1.5px solid var(--border-pencil, #e5ded3);
+            border-radius: var(--radius-input, 8px);
+            padding: 4px 10px 4px 12px;
+            transition: border-color 0.18s var(--ease-out-quint), box-shadow 0.18s var(--ease-out-quint), background-color 0.18s var(--ease-out-quint);
+        }
+
+        .integra-dob-shell.dob-shell-hero {
+            min-height: 52px;
+            padding: 4px 12px 4px 14px;
+        }
+
+        .integra-dob-shell:focus-within {
+            border-color: var(--dob-accent);
+            box-shadow: 0 0 0 3px var(--dob-accent-ring);
+            background: #ffffff;
+        }
+
+        .integra-dob-shell.is-invalid {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+
+        .integra-dob-shell.is-readonly {
+            background: #f8fafc;
+            opacity: 0.88;
+        }
+
+        .integra-dob-segments {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .integra-dob-seg {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-body, #181818);
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            padding: 4px 2px;
+            border-radius: 6px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .integra-dob-seg::placeholder {
+            color: #9ca3af;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .integra-dob-seg:focus {
+            background: var(--dob-accent-soft);
+            color: var(--dob-accent-dark);
+        }
+
+        .integra-dob-seg-d,
+        .integra-dob-seg-m {
+            width: 40px;
+        }
+
+        .integra-dob-seg-y {
+            width: 64px;
+        }
+
+        .integra-dob-sep {
+            color: #cbd5e1;
+            font-weight: 700;
+            font-size: 16px;
+            user-select: none;
+            padding: 0 1px;
+        }
+
+        .integra-dob-age-pill {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transform-origin: right center;
+            animation: pillSpringIn 0.2s var(--ease-out-quint) both;
+        }
+
+        .integra-dob-age-pill.pill-pop {
+            animation: pillValueSwap 0.2s var(--ease-out-quint);
+        }
+
+        .integra-dob-age-pill.is-ok {
+            display: inline-flex;
+            background: var(--dob-accent-soft);
+            color: var(--dob-accent-dark);
+            border: 1px solid var(--dob-accent-border);
+        }
+
+        .integra-dob-age-pill.is-err {
+            display: inline-flex;
+            background: rgba(220, 38, 38, 0.08);
+            color: #b91c1c;
+            border: 1px solid rgba(220, 38, 38, 0.22);
+        }
+
+        /* Compactação precisa dentro de grades de 3 colunas no PC/Notebook sem afetar mobile */
+        @media (min-width: 520px) {
+            .fields-grid-3 .integra-dob-shell {
+                padding: 4px 6px 4px 8px;
+                gap: 4px;
+            }
+            .fields-grid-3 .integra-dob-segments {
+                gap: 1px;
+            }
+            .fields-grid-3 .integra-dob-seg-d,
+            .fields-grid-3 .integra-dob-seg-m {
+                width: 28px;
+                font-size: 14.5px;
+                padding: 4px 1px;
+            }
+            .fields-grid-3 .integra-dob-seg-y {
+                width: 46px;
+                font-size: 14.5px;
+                padding: 4px 1px;
+            }
+            .fields-grid-3 .integra-dob-sep {
+                font-size: 14px;
+                padding: 0;
+            }
+            .fields-grid-3 .integra-dob-age-pill {
+                padding: 2px 6px;
+                font-size: 10.5px;
+            }
+        }
+        @media (min-width: 520px) and (max-width: 640px) {
+            .fields-grid-3 .integra-dob-age-pill {
+                display: none !important;
+            }
+        }
+
+        .dob-step-hint {
+            font-size: 12px;
+            color: var(--text-muted, #576574);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .integra-shake {
+            animation: integraFieldShake 0.32s var(--ease-out-quint);
+        }
+
+        /* Acessibilidade: respeita redução de movimento sem congelar spinners de carregamento */
+        @media (prefers-reduced-motion: reduce) {
+            #cardConsultaCPF,
+            #participantHub,
+            #formEnrollmentWrapper,
+            #paneSucessoFinal,
+            .dob-step-card,
+            .form-pane.active.step-anim-fwd,
+            .form-pane.active.step-anim-bwd,
+            .project-tile,
+            .history-card-item,
+            .modalidade-sport-card,
+            .nucleo-square-tile,
+            .integra-dob-age-pill,
+            .integra-shake {
+                animation: none !important;
+                transition-duration: 0.01ms !important;
+            }
+            #formProgressBar {
+                transition-duration: 0.01ms !important;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -1366,28 +1772,22 @@
                 </div>
 
                 <!-- CAMPO CONDICIONAL DE DATA DE NASCIMENTO (QUANDO NÃO LOCALIZADO) -->
-                <div id="boxDataNascNovo" style="display: none; margin-bottom: 14px; animation: fadeIn 0.25s ease;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <label class="field-label" for="inputNascNovo" style="margin-bottom: 0;">Data de Nascimento do Participante: <span class="req">*</span></label>
-                        <button type="button" id="btnCorrigirCPFLink" onclick="document.getElementById('btnClearCPF')?.click()" style="background: none; border: none; color: var(--c-vermelho); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">Corrigir CPF</button>
+                <div id="boxDataNascNovo" class="dob-step-card" style="display: none;">
+                    <div class="dob-step-top">
+                        <span class="dob-step-badge">Primeiro acesso</span>
+                        <button type="button" id="btnCorrigirCPFLink" class="dob-step-change-cpf" onclick="document.getElementById('btnClearCPF')?.click()">Trocar CPF</button>
                     </div>
-                    <input 
-                        type="date" 
-                        id="inputNascNovo" 
-                        class="cpf-field-native" 
-                        style="padding: 0 16px; font-size: 15px;"
-                        max="2026-12-31" 
-                        min="1910-01-01"
-                    >
-                    <div id="feedbackIdadeNovo" style="display: none; font-size: 12px; font-weight: 700; margin-top: 4px;"></div>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-                        Informe a data de nascimento para localizarmos as iniciativas e turmas compatíveis com a sua idade.
+                    <label class="field-label" for="inputNascNovo" style="margin-bottom: 6px; display: block;">Data de Nascimento do Participante: <span class="req">*</span></label>
+                    <input type="date" id="inputNascNovo" class="cpf-field-native" max="2026-12-31" min="1910-01-01">
+                    <div id="feedbackIdadeNovo" style="display: none; font-size: 12px; font-weight: 700; margin-top: 6px;"></div>
+                    <p class="dob-step-hint">
+                        Informe dia, mês e ano (pode começar pelo ano).
                     </p>
                 </div>
 
                 <button type="button" class="btn-primary-clean" id="btnConsultarCPF">
-                    <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
                     <span id="btnConsultarCPFText">Acessar Inscrições</span>
+                    <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
                 </button>
 
                 <div id="cpfFeedbackBox" class="feedback-banner">
@@ -1579,7 +1979,7 @@
                     <div class="fields-grid-2">
                         <div class="form-group">
                             <label class="field-label" for="mat_whatsapp">WhatsApp / Celular: <span class="req">*</span></label>
-                            <input type="tel" id="mat_whatsapp" name="whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="15" required>
+                            <input type="tel" id="mat_whatsapp" name="whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="20" required>
                         </div>
                         <div class="form-group">
                             <label class="field-label" for="naturalidade_uf">UF de Nascimento: <span class="req">*</span></label>
@@ -1732,7 +2132,7 @@
                             </div>
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label class="field-label" for="mat_resp_whatsapp">WhatsApp do Responsável: <span class="req">*</span></label>
-                                <input type="tel" id="mat_resp_whatsapp" name="resp_whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="15">
+                                <input type="tel" id="mat_resp_whatsapp" name="resp_whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="20">
                                 <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; user-select: none; margin-top: 4px;">
                                     <input type="checkbox" id="chk_mesmo_whatsapp_resp" style="accent-color: var(--c-vermelho); width: 14px; height: 14px; cursor: pointer;">
                                     <span>Usar o mesmo telefone informado acima</span>
@@ -1751,7 +2151,7 @@
                         </p>
                         <div class="form-group" style="margin-bottom: 0;">
                             <label class="field-label" for="mat_contato_emergencia">Telefone de Emergência / Familiar <span style="font-size:11px;font-weight:normal;color:var(--text-muted);">(opcional)</span>:</label>
-                            <input type="tel" id="mat_contato_emergencia" name="contato_emergencia" class="field-input" placeholder="(00) 00000-0000" maxlength="15">
+                            <input type="tel" id="mat_contato_emergencia" name="contato_emergencia" class="field-input" placeholder="(00) 00000-0000" maxlength="20">
                         </div>
                     </div>
 
@@ -1985,7 +2385,7 @@
                             <div id="doc-dropzone" style="border: 2px dashed var(--c-vermelho); background: #fff5f5; border-radius: 10px; padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.2s ease;">
                                 <i data-lucide="file-up" style="width: 24px; height: 24px; color: var(--text-muted); margin: 0 auto 6px; display: block;"></i>
                                 <div style="font-weight: 700; color: var(--c-vermelho); font-size: 13.5px;">Clique aqui para selecionar foto ou PDF do laudo</div>
-                                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Fotos (JPG, PNG) ou PDF — até 6 arquivos</div>
+                                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Fotos (JPG, PNG) ou PDF, até 6 arquivos</div>
                             </div>
 
                             <div id="dropzone-files-list" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;"></div>
@@ -2222,7 +2622,7 @@
 
             <div class="form-group">
                 <label class="field-label" for="solicitacao_whatsapp">WhatsApp para retorno:</label>
-                <input type="tel" id="solicitacao_whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="15">
+                <input type="tel" id="solicitacao_whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="20">
             </div>
 
             <div id="solicitacaoFeedbackBox" style="display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.45;"></div>
@@ -2244,7 +2644,7 @@
          ========================================================================== -->
     <script>
         // ── CONTROLE AUTOMÁTICO DE VERSÃO & LIMPEZA DE CACHE ──
-        const APP_BUILD_VERSION = '2026.11.30_ivem_reserva10_v1';
+        const APP_BUILD_VERSION = '2026.11.30_ivem_ux_motion_v3';
         try {
             const lastVer = localStorage.getItem('ivem_app_version');
             if (lastVer !== APP_BUILD_VERSION) {
@@ -2790,55 +3190,460 @@
         }
 
         // 2. Validador Estrito de Telefone / WhatsApp Anti-Padrões Fakes (Anatel / DDD Brasil)
-        function validarTelefone(tel) {
-            if (!tel) return false;
-            const clean = String(tel).replace(/\D/g, '');
+        
+        // ── MOTOR UNIFICADO DE TELEFONES (+55 / 0DDD AUTOFILL) E DATAS EM 3 SEGMENTOS (DIA/MÊS/ANO EM QUALQUER ORDEM) ──
+        const DDDS_BR_VALIDOS_SET = new Set([
+            11,12,13,14,15,16,17,18,19,
+            21,22,24,27,28,
+            31,32,33,34,35,37,38,
+            41,42,43,44,45,46,47,48,49,
+            51,53,54,55,
+            61,62,63,64,65,66,67,68,69,
+            71,73,74,75,77,79,
+            81,82,83,84,85,86,87,88,89,
+            91,92,93,94,95,96,97,98,99
+        ]);
 
-            // Telefones válidos no Brasil possuem 10 (fixo) ou 11 (celular) dígitos com DDD
-            if (clean.length !== 10 && clean.length !== 11) return false;
+        function normalizarDigitosTelefoneBR(raw) {
+            if (!raw) return '';
+            let d = String(raw).replace(/\D/g, '');
+            if (!d) return '';
+            // Caso +55 021 99824-6173 (13 ou 14 dígitos começando com 550 + DDD válido)
+            if ((d.length === 13 || d.length === 14) && d.startsWith('550')) {
+                const maybeDdd = parseInt(d.slice(3, 5), 10);
+                if (DDDS_BR_VALIDOS_SET.has(maybeDdd)) d = d.slice(3);
+            } else if ((d.length === 12 || d.length === 13) && d.startsWith('55')) {
+                const maybeDdd = parseInt(d.slice(2, 4), 10);
+                if (DDDS_BR_VALIDOS_SET.has(maybeDdd)) d = d.slice(2);
+            }
+            // Caso zero antes do DDD: 021 99824-6173 (11 ou 12 dígitos começando com 0 + DDD válido)
+            if ((d.length === 11 || d.length === 12) && d.startsWith('0')) {
+                const maybeDdd = parseInt(d.slice(1, 3), 10);
+                if (DDDS_BR_VALIDOS_SET.has(maybeDdd)) d = d.slice(1);
+            }
+            return d.slice(0, 11);
+        }
 
-            // Rejeita todos os dígitos idênticos (00000000000, 11111111111, ..., 99999999999)
-            if (/^(\d)\1+$/.test(clean)) return false;
+        function formatarMascaraTelefone(raw) {
+            const v = normalizarDigitosTelefoneBR(raw);
+            if (!v) return '';
+            if (v.length <= 2) return '(' + v;
+            if (v.length <= 6) return '(' + v.slice(0, 2) + ') ' + v.slice(2);
+            if (v.length <= 10) return '(' + v.slice(0, 2) + ') ' + v.slice(2, 6) + '-' + v.slice(6);
+            return '(' + v.slice(0, 2) + ') ' + v.slice(2, 7) + '-' + v.slice(7, 11);
+        }
 
-            // DDDs oficiais e válidos no Brasil
+        function validarTelefoneDetalhado(tel) {
+            if (!tel) return { valido: false, motivo: 'Informe um número de Telefone / WhatsApp com DDD (ex: (21) 99824-6173).' };
+            const clean = normalizarDigitosTelefoneBR(tel);
+            if (clean.length < 10) {
+                return { valido: false, motivo: 'O telefone está incompleto. Informe o DDD + número completo (ex: (21) 99824-6173).' };
+            }
+            if (clean.length !== 10 && clean.length !== 11) {
+                return { valido: false, motivo: 'Informe um telefone válido com DDD (10 dígitos para fixo ou 11 dígitos para celular).' };
+            }
+            if (/^(\d)\1+$/.test(clean)) {
+                return { valido: false, motivo: 'Números com todos os dígitos repetidos não são permitidos.' };
+            }
             const ddd = parseInt(clean.substring(0, 2), 10);
-            const dddsValidos = [
-                11, 12, 13, 14, 15, 16, 17, 18, 19, // SP
-                21, 22, 24,                         // RJ
-                27, 28,                             // ES
-                31, 32, 33, 34, 35, 37, 38,         // MG
-                41, 42, 43, 44, 45, 46,             // PR
-                47, 48, 49,                         // SC
-                51, 53, 54, 55,                     // RS
-                61, 62, 64, 63,                     // DF / GO / TO
-                65, 66, 67, 68, 69,                 // MT / MS / RO / AC
-                71, 73, 74, 75, 77, 79,             // BA / SE
-                81, 87, 82, 83, 84, 85, 88, 86, 89, // PE / AL / PB / RN / CE / PI
-                91, 93, 94, 96, 92, 97, 95, 98, 99  // PA / AP / AM / RR / MA
-            ];
-            if (!dddsValidos.includes(ddd)) return false;
-
+            if (!DDDS_BR_VALIDOS_SET.has(ddd)) {
+                return { valido: false, motivo: 'O DDD (' + clean.substring(0, 2) + ') não existe no Brasil. Confira os 2 primeiros dígitos.' };
+            }
             const numero = clean.substring(2);
-
-            // O corpo do número não pode ser todo composto pelo mesmo dígito (ex: 00000000 ou 999999999)
-            if (/^(\d)\1+$/.test(numero)) return false;
-
-            // Celulares (11 dígitos): o 1º dígito após DDD deve ser 9
+            if (/^(\d)\1+$/.test(numero)) {
+                return { valido: false, motivo: 'Número inválido (dígitos repetidos). Informe um telefone real para contato.' };
+            }
             if (clean.length === 11) {
-                if (numero.charAt(0) !== '9') return false;
+                if (numero.charAt(0) !== '9') {
+                    return { valido: false, motivo: 'Celulares de 11 dígitos precisam começar com 9 após o DDD (ex: (' + clean.substring(0, 2) + ') 9' + numero.substring(1, 5) + '-' + numero.substring(5) + ').' };
+                }
                 const apos9 = numero.substring(1);
-                // Não pode ser 8 dígitos repetidos após o 9 (ex: 900000000, 999999999)
-                if (/^(\d)\1+$/.test(apos9)) return false;
-                // Não pode ser sequências fakes comuns
-                if (['12345678', '87654321', '01234567', '76543210', '00000000', '99999999'].includes(apos9)) return false;
+                if (/^(\d)\1+$/.test(apos9) || ['12345678', '87654321', '01234567', '76543210', '00000000', '99999999'].includes(apos9)) {
+                    return { valido: false, motivo: 'Sequências fictícias não são permitidas. Informe um WhatsApp / celular real.' };
+                }
             } else {
-                // Fixos (10 dígitos): primeiro dígito entre 2 e 5
                 const prim = parseInt(numero.charAt(0), 10);
-                if (prim < 2 || prim > 5) return false;
-                if (['1234567', '7654321', '0000000'].includes(numero.substring(1))) return false;
+                if (prim >= 6 && prim <= 9) {
+                    return { valido: false, motivo: 'Faltou o dígito 9 após o DDD no celular. Exemplo correto: (' + clean.substring(0, 2) + ') 9' + numero.slice(0, 4) + '-' + numero.slice(4) + '.' };
+                }
+                if (prim < 2 || prim > 5) {
+                    return { valido: false, motivo: 'Telefone fixo inválido. Se for celular, inclua o 9 após o DDD.' };
+                }
+                if (['1234567', '7654321', '0000000'].includes(numero.substring(1))) {
+                    return { valido: false, motivo: 'Sequência fictícia não permitida. Informe um telefone real.' };
+                }
+            }
+            return { valido: true, motivo: null, limpo: clean };
+        }
+
+        function animarErroCampo(el) {
+            if (!el) return;
+            const alvo = el.closest?.('.integra-dob-shell') || el.closest?.('.cpf-input-wrapper') || el;
+            alvo.classList.remove('integra-shake');
+            void alvo.offsetWidth;
+            alvo.classList.add('integra-shake');
+            setTimeout(() => alvo.classList.remove('integra-shake'), 380);
+        }
+
+        async function consultarReceitaComRetry(urlHub2) {
+            let timerMsg2 = setTimeout(() => {
+                const txtEl = document.getElementById('feedbackText');
+                if (txtEl && document.getElementById('cpfFeedbackBox')?.style.display !== 'none') {
+                    txtEl.textContent = 'Validando dados cadastrais na Receita Federal. Aguarde alguns instantes.';
+                    txtEl.classList.remove('msg-swap');
+                    void txtEl.offsetWidth;
+                    txtEl.classList.add('msg-swap');
+                }
+            }, 3200);
+            try {
+                const r1 = await fetchJsonWithTimeout(urlHub2, {}, 15000);
+                const it1 = Array.isArray(r1) ? r1[0] : r1;
+                if (r1 && it1 && it1.hub_status !== 'error') {
+                    return r1;
+                }
+                // Se caiu por timeout/oscilação de rede na 1ª tentativa, faz 1 retry curto para buscar o comprovante salvo em cache
+                await new Promise(res => setTimeout(res, 350));
+                const r2 = await fetchJsonWithTimeout(urlHub2 + '&retry=1', {}, 6000);
+                return r2 || r1;
+            } finally {
+                clearTimeout(timerMsg2);
+            }
+        }
+
+        function validarDataCalendarioISO(d, m, y) {
+            const anoAtual = new Date().getFullYear();
+            if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return { ok: false, erro: 'Data incompleta' };
+            if (y < 1910) return { ok: false, erro: 'Ano mín. 1910' };
+            if (y > anoAtual) return { ok: false, erro: 'Ano futuro' };
+            if (m < 1 || m > 12) return { ok: false, erro: 'Mês 01 a 12' };
+            const maxDias = new Date(y, m, 0).getDate();
+            if (d < 1 || d > maxDias) return { ok: false, erro: 'Dia inválido' };
+            const iso = String(y).padStart(4, '0') + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            const hoje = new Date();
+            const hojeIso = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+            if (iso > hojeIso) return { ok: false, erro: 'Data futura' };
+            return { ok: true, iso };
+        }
+
+        function montarCampoDataSegmentado(inputId, opts = {}) {
+            const orig = document.getElementById(inputId);
+            if (!orig || orig.dataset.segmentedBound === '1') return;
+            orig.dataset.segmentedBound = '1';
+
+            const initialVal = orig.value || '';
+            const defaultResetVal = orig.getAttribute('value') || '';
+            const isHero = Boolean(opts.isHero);
+            const showAgePill = opts.showAgePill !== false;
+
+            orig.type = 'hidden';
+            orig.removeAttribute('min');
+            orig.removeAttribute('max');
+            orig.className = '';
+
+            const shell = document.createElement('div');
+            shell.className = 'integra-dob-shell' + (isHero ? ' dob-shell-hero' : '');
+            shell.setAttribute('data-dob-for', inputId);
+
+            const segWrap = document.createElement('div');
+            segWrap.className = 'integra-dob-segments';
+
+            const mkSeg = (cls, ph, maxL, label) => {
+                const inp = document.createElement('input');
+                inp.type = 'tel';
+                inp.inputMode = 'numeric';
+                inp.autocomplete = 'off';
+                inp.maxLength = maxL;
+                inp.placeholder = ph;
+                inp.setAttribute('aria-label', label);
+                inp.className = 'integra-dob-seg ' + cls;
+                return inp;
+            };
+            const mkSep = () => {
+                const s = document.createElement('span');
+                s.className = 'integra-dob-sep';
+                s.textContent = '/';
+                return s;
+            };
+
+            const segD = mkSeg('integra-dob-seg-d', 'DD', 2, 'Dia de nascimento');
+            const segM = mkSeg('integra-dob-seg-m', 'MM', 2, 'Mês de nascimento');
+            const segY = mkSeg('integra-dob-seg-y', 'AAAA', 4, 'Ano de nascimento');
+
+            segWrap.appendChild(segD);
+            segWrap.appendChild(mkSep());
+            segWrap.appendChild(segM);
+            segWrap.appendChild(mkSep());
+            segWrap.appendChild(segY);
+
+            const pill = document.createElement('span');
+            pill.className = 'integra-dob-age-pill';
+
+            shell.appendChild(segWrap);
+            if (showAgePill) shell.appendChild(pill);
+
+            orig.parentNode.insertBefore(shell, orig.nextSibling);
+
+            shell.addEventListener('click', (e) => {
+                if (e.target === segD || e.target === segM || e.target === segY) return;
+                if (segD.readOnly || segD.disabled) return;
+                if (!segD.value) segD.focus();
+                else if (!segM.value) segM.focus();
+                else segY.focus();
+            });
+
+            const protoDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+            const rawGet = () => protoDesc.get.call(orig);
+            const rawSet = (v) => protoDesc.set.call(orig, v);
+
+            let internalSync = false;
+            let lastPillTxt = '';
+
+            function setPillState(cls, txt) {
+                const changed = txt && lastPillTxt && txt !== lastPillTxt;
+                pill.className = 'integra-dob-age-pill' + (cls ? ' ' + cls : '');
+                pill.textContent = txt || '';
+                if (changed) {
+                    void pill.offsetWidth;
+                    pill.classList.add('pill-pop');
+                }
+                lastPillTxt = txt || '';
             }
 
-            return true;
+            function atualizarEstadoVisualEDisparar(triggerEvents) {
+                const dStr = segD.value.replace(/\D/g, '');
+                const mStr = segM.value.replace(/\D/g, '');
+                const yStr = segY.value.replace(/\D/g, '');
+
+                shell.classList.remove('is-invalid');
+                setPillState('', '');
+
+                if (mStr.length === 2 && (parseInt(mStr, 10) < 1 || parseInt(mStr, 10) > 12)) {
+                    shell.classList.add('is-invalid');
+                    setPillState('is-err', 'Mês 01 a 12');
+                    rawSet('');
+                    if (triggerEvents) {
+                        orig.dispatchEvent(new Event('input', { bubbles: true }));
+                        orig.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    return;
+                }
+                if (dStr.length === 2 && (parseInt(dStr, 10) < 1 || parseInt(dStr, 10) > 31)) {
+                    shell.classList.add('is-invalid');
+                    setPillState('is-err', 'Dia 01 a 31');
+                    rawSet('');
+                    if (triggerEvents) {
+                        orig.dispatchEvent(new Event('input', { bubbles: true }));
+                        orig.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    return;
+                }
+                if (yStr.length === 4) {
+                    const yNum = parseInt(yStr, 10);
+                    const curY = new Date().getFullYear();
+                    if (yNum < 1910 || yNum > curY) {
+                        shell.classList.add('is-invalid');
+                        setPillState('is-err', yNum > curY ? 'Ano futuro' : 'Ano mín. 1910');
+                        rawSet('');
+                        if (triggerEvents) {
+                            orig.dispatchEvent(new Event('input', { bubbles: true }));
+                            orig.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                        return;
+                    }
+                }
+
+                if (dStr.length >= 1 && mStr.length >= 1 && yStr.length === 4) {
+                    const check = validarDataCalendarioISO(parseInt(dStr, 10), parseInt(mStr, 10), parseInt(yStr, 10));
+                    if (!check.ok) {
+                        shell.classList.add('is-invalid');
+                        setPillState('is-err', check.erro);
+                        rawSet('');
+                    } else {
+                        const prev = rawGet();
+                        rawSet(check.iso);
+                        const idCalc = typeof calcularIdade === 'function' ? calcularIdade(check.iso) : null;
+                        if (idCalc !== null && idCalc >= 0) {
+                            setPillState('is-ok', idCalc === 1 ? '1 ano' : idCalc + ' anos');
+                        }
+                        if (triggerEvents && prev !== check.iso) {
+                            orig.dispatchEvent(new Event('input', { bubbles: true }));
+                            orig.dispatchEvent(new Event('change', { bubbles: true }));
+                        } else if (triggerEvents) {
+                            orig.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
+                        return;
+                    }
+                } else {
+                    rawSet('');
+                }
+
+                if (triggerEvents) {
+                    orig.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+
+            function aplicarValorExterno(val) {
+                internalSync = true;
+                try {
+                    const s = String(val || '').trim();
+                    if (!s) {
+                        segD.value = '';
+                        segM.value = '';
+                        segY.value = '';
+                        rawSet('');
+                        shell.classList.remove('is-invalid');
+                        lastPillTxt = '';
+                        setPillState('', '');
+                        return;
+                    }
+                    let d = '', m = '', y = '';
+                    if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+                        y = s.slice(0, 4);
+                        m = s.slice(5, 7);
+                        d = s.slice(8, 10);
+                    } else if (/^\d{2}\/\d{2}\/\d{4}/.test(s)) {
+                        d = s.slice(0, 2);
+                        m = s.slice(3, 5);
+                        y = s.slice(6, 10);
+                    } else {
+                        const dig = s.replace(/\D/g, '');
+                        if (dig.length === 8) {
+                            d = dig.slice(0, 2);
+                            m = dig.slice(2, 4);
+                            y = dig.slice(4, 8);
+                        }
+                    }
+                    segD.value = d;
+                    segM.value = m;
+                    segY.value = y;
+                    atualizarEstadoVisualEDisparar(false);
+                } finally {
+                    internalSync = false;
+                }
+            }
+
+            Object.defineProperty(orig, 'value', {
+                configurable: true,
+                get() { return rawGet(); },
+                set(v) { aplicarValorExterno(v); }
+            });
+
+            orig.focus = function() {
+                if (!segD.value) segD.focus();
+                else if (!segM.value) segM.focus();
+                else segY.focus();
+            };
+
+            // Sincroniza quando form.reset() nativo é disparado (input hidden não zera sozinho no HTML5)
+            if (orig.form) {
+                orig.form.addEventListener('reset', () => {
+                    setTimeout(() => aplicarValorExterno(defaultResetVal), 0);
+                });
+            }
+
+            const syncLock = () => {
+                const locked = Boolean(orig.readOnly || orig.disabled);
+                [segD, segM, segY].forEach(el => {
+                    el.readOnly = orig.readOnly;
+                    el.disabled = orig.disabled;
+                });
+                shell.classList.toggle('is-readonly', locked);
+            };
+            const mo = new MutationObserver(syncLock);
+            mo.observe(orig, { attributes: true, attributeFilter: ['readonly', 'disabled'] });
+
+            function handlePaste(e) {
+                const txt = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                const trimmed = txt.trim();
+                if (/^\d{4}-\d{2}-\d{2}/.test(trimmed) || /^\d{2}\/\d{2}\/\d{4}/.test(trimmed) || trimmed.replace(/\D/g, '').length === 8) {
+                    e.preventDefault();
+                    aplicarValorExterno(trimmed);
+                    orig.dispatchEvent(new Event('input', { bubbles: true }));
+                    orig.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+
+            [segD, segM, segY].forEach(el => el.addEventListener('paste', handlePaste));
+
+            segD.addEventListener('input', () => {
+                segD.value = segD.value.replace(/\D/g, '').slice(0, 2);
+                if (!internalSync) atualizarEstadoVisualEDisparar(true);
+                if (segD.value.length === 2 && parseInt(segD.value, 10) >= 1 && parseInt(segD.value, 10) <= 31) {
+                    if (!segM.value) { segM.focus(); segM.select(); }
+                    else if (segY.value.length < 4) { segY.focus(); segY.select(); }
+                }
+            });
+
+            segM.addEventListener('input', () => {
+                segM.value = segM.value.replace(/\D/g, '').slice(0, 2);
+                if (!internalSync) atualizarEstadoVisualEDisparar(true);
+                if (segM.value.length === 2 && parseInt(segM.value, 10) >= 1 && parseInt(segM.value, 10) <= 12) {
+                    if (segY.value.length < 4) { segY.focus(); segY.select(); }
+                    else if (!segD.value) { segD.focus(); segD.select(); }
+                }
+            });
+
+            segY.addEventListener('input', () => {
+                segY.value = segY.value.replace(/\D/g, '').slice(0, 4);
+                if (!internalSync) atualizarEstadoVisualEDisparar(true);
+                // Permite começar pelo ANO: ao completar 4 dígitos válidos do ano, pula suave para o Dia se estiver vazio
+                if (segY.value.length === 4) {
+                    const yNum = parseInt(segY.value, 10);
+                    if (yNum >= 1910 && yNum <= new Date().getFullYear()) {
+                        if (!segD.value) { segD.focus(); segD.select(); }
+                        else if (!segM.value) { segM.focus(); segM.select(); }
+                    }
+                }
+            });
+
+            [segD, segM].forEach(el => {
+                el.addEventListener('blur', () => {
+                    const d = el.value.replace(/\D/g, '');
+                    if (d.length === 1 && d !== '0') {
+                        el.value = '0' + d;
+                        atualizarEstadoVisualEDisparar(true);
+                    }
+                });
+            });
+
+            segM.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !segM.value) {
+                    e.preventDefault();
+                    segD.focus();
+                } else if (e.key === 'Enter' && isHero) {
+                    e.preventDefault();
+                    document.getElementById('btnConsultarCPF')?.click();
+                }
+            });
+            segY.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !segY.value) {
+                    e.preventDefault();
+                    segM.focus();
+                } else if (e.key === 'Enter' && isHero) {
+                    e.preventDefault();
+                    document.getElementById('btnConsultarCPF')?.click();
+                }
+            });
+            segD.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && isHero) {
+                    e.preventDefault();
+                    document.getElementById('btnConsultarCPF')?.click();
+                }
+            });
+
+            if (initialVal) aplicarValorExterno(initialVal);
+            syncLock();
+        }
+
+        function inicializarDatasSegmentadasPortal() {
+            montarCampoDataSegmentado('inputNascNovo', { isHero: true, showAgePill: true });
+            montarCampoDataSegmentado('mat_nasc', { isHero: false, showAgePill: true });
+            montarCampoDataSegmentado('mat_resp_data_nasc', { isHero: false, showAgePill: true });
+        }
+
+
+        function validarTelefone(tel) {
+            return validarTelefoneDetalhado(tel).valido;
         }
 
         // 3. Padronização e Validação Avançada de Nomes
@@ -2953,8 +3758,14 @@
 
                     if (btnClear) btnClear.style.display = v.length > 0 ? 'flex' : 'none';
 
+                    const cpfDigitsNow = v.replace(/\D/g, '');
+                    const cpfWrapEl = input.closest('.cpf-input-wrapper');
+                    if (cpfWrapEl) {
+                        const isCpfOk = cpfDigitsNow.length === 11 && (typeof validarCPFMatematicamente !== 'function' || validarCPFMatematicamente(cpfDigitsNow));
+                        cpfWrapEl.classList.toggle('is-cpf-valid', isCpfOk);
+                    }
                     // Se o usuário editar o CPF, esconde caixas de confirmação e nascimento
-                    if (v.replace(/\D/g, '').length < 11) {
+                    if (cpfDigitsNow.length < 11) {
                         if (boxConfirmaCPF) boxConfirmaCPF.style.display = 'none';
                         if (boxDataNasc && boxDataNasc.style.display !== 'none') {
                             boxDataNasc.style.display = 'none';
@@ -2962,7 +3773,7 @@
                             const fbNovo = document.getElementById('feedbackIdadeNovo');
                             if (fbNovo) fbNovo.style.display = 'none';
                             const txtEl = document.getElementById('btnConsultarCPFText');
-                            if (txtEl) txtEl.textContent = 'Consultar CPF';
+                            if (txtEl) txtEl.textContent = 'Acessar Inscrições';
                         }
                         if (v.length === 0) esconderFeedback();
                     }
@@ -3281,7 +4092,7 @@
                         const pD = dataDigitada.split('-');
                         const dataBR = pD.length === 3 ? `${pD[2]}/${pD[1]}/${pD[0]}` : dataDigitada;
                         const urlHub2 = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}&data_nascimento=${encodeURIComponent(dataBR)}&instituicao=IVEM&instituto=IVEM&t=${Date.now()}`;
-                        const resHub2 = await fetchJsonWithTimeout(urlHub2, {}, 5000);
+                        const resHub2 = await consultarReceitaComRetry(urlHub2);
                         if (resHub2) {
                             const item2 = Array.isArray(resHub2) ? resHub2[0] : resHub2;
                             const hubRaw2 = (item2?.result && typeof item2.result === 'object') ? item2.result : null;
@@ -3760,8 +4571,9 @@
                 document.getElementById('paneSucessoFinal').style.display = 'none';
                 document.getElementById('cardConsultaCPF').style.display = 'none';
 
-                const wrap = document.getElementById('formEnrollmentWrapper');
-                wrap.style.display = 'block';
+                currentFormStep = 1;
+            const wrap = document.getElementById('formEnrollmentWrapper');
+            wrap.style.display = 'block';
 
                 // Configura modo edição
                 document.getElementById('bannerModoEdicao').style.display = 'block';
@@ -4165,6 +4977,7 @@
 
         function configurarFormularioParaInscricao(item, isEvento) {
             document.getElementById('participantHub').style.display = 'none';
+            currentFormStep = 1;
             const wrap = document.getElementById('formEnrollmentWrapper');
             wrap.style.display = 'block';
 
@@ -4691,7 +5504,7 @@
 
                 // Saneamento e enriquecimento do WhatsApp do participante
                 if (payload.whatsapp) {
-                    const cleanWhats = payload.whatsapp.replace(/\D/g, '');
+                    const cleanWhats = normalizarDigitosTelefoneBR(payload.whatsapp);
                     payload.whatsapp = cleanWhats;
                     payload.telefone = cleanWhats;
                     payload.aluno_whatsapp = cleanWhats;
@@ -4699,7 +5512,7 @@
 
                 // Saneamento e enriquecimento do WhatsApp do responsável
                 if (payload.resp_whatsapp) {
-                    const cleanRespWhats = payload.resp_whatsapp.replace(/\D/g, '');
+                    const cleanRespWhats = normalizarDigitosTelefoneBR(payload.resp_whatsapp);
                     payload.resp_whatsapp = cleanRespWhats;
                     payload.resp_telefone = cleanRespWhats;
                     payload.telefone_responsavel = cleanRespWhats;
@@ -4735,6 +5548,20 @@
                 delete payload.email_confirm;
                 if (payload.resp_cpf) payload.resp_cpf = payload.resp_cpf.replace(/\D/g, '');
                 if (currentSelectedProject?.is_evento) payload.turno = '';
+
+                // Se o participante foi identificado na consulta oficial, preserva Nome e Data de Nascimento oficiais
+                if (currentStudentData?.origem_consultada && currentStudentData?.nome_oficial) {
+                    payload.nome = currentStudentData.nome_oficial;
+                    payload.aluno_nome = currentStudentData.nome_oficial;
+                }
+                if (currentStudentData?.origem_consultada && currentStudentData?.nasc_oficial) {
+                    payload.data_nascimento = formatarDataInput(currentStudentData.nasc_oficial);
+                    payload.idade = calcularIdade(payload.data_nascimento);
+                }
+                if (payload.contato_emergencia) {
+                    payload.contato_emergencia = normalizarDigitosTelefoneBR(payload.contato_emergencia);
+                    payload.telefone_emergencia = payload.contato_emergencia;
+                }
 
                 // Parentesco do Responsável: Garante envio com ambas as chaves para N8N e Supabase
                 const parentescoVal = document.getElementById('mat_resp_parentesco')?.value || payload.resp_parentesco || payload.grau_parentesco || '';
@@ -4976,13 +5803,23 @@
         }
 
         function irParaPasso(passo) {
+            const prevStep = typeof currentFormStep === 'number' ? currentFormStep : 1;
+            const shouldAnimStep = passo !== prevStep;
+            const dirClass = passo > prevStep ? 'step-anim-fwd' : 'step-anim-bwd';
             currentFormStep = passo;
             document.querySelectorAll('.form-pane').forEach((el, idx) => {
-                el.classList.toggle('active', (idx + 1) === passo);
+                const isAct = (idx + 1) === passo;
+                el.classList.remove('step-anim-fwd', 'step-anim-bwd');
+                el.classList.toggle('active', isAct);
+                if (isAct && shouldAnimStep) {
+                    void el.offsetWidth;
+                    el.classList.add(dirClass);
+                }
             });
 
-            const pct = (passo / totalFormSteps) * 100;
-            document.getElementById('formProgressBar').style.width = `${pct}%`;
+            const ratio = Math.max(0, Math.min(1, passo / totalFormSteps));
+            const progBarEl = document.getElementById('formProgressBar');
+            if (progBarEl) progBarEl.style.setProperty('--progress-ratio', String(ratio));
             document.getElementById('formStepIndicatorLabel').textContent = `Etapa ${passo} de ${totalFormSteps}`;
 
             const btnPrev = document.getElementById('btnPrevStep');
@@ -5061,10 +5898,22 @@
 
                 // 3. Validação de WhatsApp / Telefone
                 const w = document.getElementById('mat_whatsapp');
-                if (!validarTelefone(w?.value)) {
-                    alert('Por favor, informe um número de Telefone / WhatsApp válido com DDD oficial (ex: (22) 99876-5432).\nNúmeros com dígitos repetidos ou padrões inválidos (ex: 2200000000, 999999999) não são permitidos.');
+                const detWhats = validarTelefoneDetalhado(w?.value);
+                if (!detWhats.valido) {
+                    animarErroCampo(w);
+                    alert('Telefone / WhatsApp do participante: ' + detWhats.motivo);
                     w?.focus();
                     return false;
+                }
+                const emergInputEl = document.getElementById('mat_contato_emergencia');
+                if (emergInputEl && emergInputEl.value && emergInputEl.value.trim()) {
+                    const detEmerg = validarTelefoneDetalhado(emergInputEl.value);
+                    if (!detEmerg.valido) {
+                        animarErroCampo(emergInputEl);
+                        alert('Telefone de Emergência: ' + detEmerg.motivo);
+                        emergInputEl.focus();
+                        return false;
+                    }
                 }
 
                 // 4. Validação de Naturalidade Oficial (IBGE)
@@ -5135,8 +5984,10 @@
                     }
 
                     const respWhatsEl = document.getElementById('mat_resp_whatsapp');
-                    if (!validarTelefone(respWhatsEl?.value)) {
-                        alert('Por favor, informe um Telefone / WhatsApp válido para o responsável legal com DDD (ex: (22) 99876-5432).\nNúmeros com dígitos repetidos ou fictícios não são aceitos.');
+                    const detRespW = validarTelefoneDetalhado(respWhatsEl?.value);
+                    if (!detRespW.valido) {
+                        animarErroCampo(respWhatsEl);
+                        alert('Telefone / WhatsApp do Responsável: ' + detRespW.motivo);
                         respWhatsEl?.focus();
                         return false;
                     }
@@ -5434,10 +6285,8 @@
 
         function formatarTelefoneValor(val) {
             if (!val) return '';
-            const v = String(val).replace(/\D/g, '').slice(0, 11);
-            if (v.length === 11) return `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7, 11)}`;
-            if (v.length === 10) return `(${v.slice(0, 2)}) ${v.slice(2, 6)}-${v.slice(6, 10)}`;
-            return val;
+            const fmt = formatarMascaraTelefone(val);
+            return fmt || val;
         }
 
         function formatarCPF(v) {
@@ -5474,20 +6323,20 @@
         }
 
         function setupPhoneMask() {
+            inicializarDatasSegmentadasPortal();
             setupChkMesmoWhatsapp();
-            const phoneInputs = document.querySelectorAll('#mat_whatsapp, #mat_resp_whatsapp, #solicitacao_whatsapp');
+            const phoneInputs = document.querySelectorAll('#mat_whatsapp, #mat_resp_whatsapp, #mat_contato_emergencia, #solicitacao_whatsapp, input[name="whatsapp"], input[name="telefone"], input[name="resp_whatsapp"], input[name="contato_emergencia"]');
             phoneInputs.forEach(input => {
-                input.setAttribute('maxlength', '15');
+                input.setAttribute('maxlength', '20');
                 input.addEventListener('input', (e) => {
-                    let v = e.target.value.replace(/\D/g, '').slice(0, 11);
-                    if (v.length <= 2) {
-                        e.target.value = v.length > 0 ? `(${v}` : '';
-                    } else if (v.length <= 6) {
-                        e.target.value = `(${v.slice(0, 2)}) ${v.slice(2)}`;
-                    } else if (v.length <= 10) {
-                        e.target.value = `(${v.slice(0, 2)}) ${v.slice(2, 6)}-${v.slice(6)}`;
-                    } else {
-                        e.target.value = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7, 11)}`;
+                    e.target.value = formatarMascaraTelefone(e.target.value);
+                });
+                input.addEventListener('paste', (e) => {
+                    const txt = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                    if (txt) {
+                        e.preventDefault();
+                        e.target.value = formatarMascaraTelefone(txt);
+                        e.target.dispatchEvent(new Event('change', { bubbles: true }));
                     }
                 });
             });
@@ -5497,33 +6346,10 @@
         // ── Higienização Estrita de Data de Nascimento (Impede Anos Futuros) ──
         function sanitizarDataNascimento(input, isBlur = false) {
             if (!input || !input.value) return true;
-            const v = input.value;
-            const partes = v.split('-');
-            const ano = parseInt(partes[0], 10);
-            const hoje = new Date();
-            const anoAtual = hoje.getFullYear();
-            const mStr = String(hoje.getMonth() + 1).padStart(2, '0');
-            const dStr = String(hoje.getDate()).padStart(2, '0');
-            const hojeStr = `${anoAtual}-${mStr}-${dStr}`;
-
-            // Aguarda completar os 4 dígitos do ano durante a digitação no teclado (0001..0999)
-            if (!isBlur && !isNaN(ano) && ano > 0 && ano < 1000) {
-                return true;
-            }
-
-            if (isNaN(ano) || ano > anoAtual || (ano >= 1000 && v > hojeStr)) {
-                input.value = '';
-                alert(`Data de nascimento inválida! O ano informado (${ano}) não pode ser posterior ao ano atual (${anoAtual}). Selecione uma data válida.`);
-                setTimeout(() => input.focus(), 50);
-                return false;
-            }
-            if (ano < 1910) {
-                input.value = '';
-                alert('Data de nascimento inválida! O ano informado não pode ser anterior a 1910.');
-                setTimeout(() => input.focus(), 50);
-                return false;
-            }
-            return true;
+            const partes = String(input.value).split('-');
+            if (partes.length < 3) return true;
+            const check = validarDataCalendarioISO(parseInt(partes[2], 10), parseInt(partes[1], 10), parseInt(partes[0], 10));
+            return check.ok;
         }
 
         function setupNascimentoListener() {
@@ -5569,20 +6395,19 @@
                     }
 
                     const id = calcularIdade(inputNascNovo.value);
-                    fb.style.display = 'block';
                     const minG = obterIdadeMinGlobalAtiva();
+                    const idFmt = id === 1 ? '1 ano' : id + ' anos';
                     if (id === null || id < 0 || id > 120) {
+                        fb.style.display = 'block';
                         fb.style.color = '#b91c1c';
-                        fb.textContent = 'Data de nascimento inválida (ano futuro).';
+                        fb.textContent = 'Data de nascimento inválida.';
                     } else if (minG !== null && id < minG) {
+                        fb.style.display = 'block';
                         fb.style.color = '#b91c1c';
-                        fb.textContent = `Idade: ${id} ano(s). Idade mínima nos projetos ativos: ${minG} anos.`;
-                    } else if (id < 18) {
-                        fb.style.color = '#98040f';
-                        fb.textContent = `Idade: ${id} anos (Menor de idade — Requer dados do Responsável Legal).`;
+                        fb.textContent = `Idade: ${idFmt}. Idade mínima nos projetos ativos: ${minG} anos.`;
                     } else {
-                        fb.style.color = '#98040f';
-                        fb.textContent = `Idade: ${id} anos (Maior de idade).`;
+                        fb.style.display = 'none';
+                        fb.textContent = '';
                     }
                 });
             }
@@ -5627,15 +6452,18 @@
 
                 const minProj = (currentSelectedProject && currentSelectedProject.idade_min !== null && currentSelectedProject.idade_min !== undefined && currentSelectedProject.idade_min !== '') ? Number(currentSelectedProject.idade_min) : null;
                 const maxProj = (currentSelectedProject && currentSelectedProject.idade_max !== null && currentSelectedProject.idade_max !== undefined && currentSelectedProject.idade_max !== '') ? Number(currentSelectedProject.idade_max) : null;
+                const idadeFmt = idade === 1 ? '1 ano' : idade + ' anos';
                 if (minProj !== null && !isNaN(minProj) && idade < minProj) {
+                    fb.style.display = 'block';
                     fb.style.color = '#b91c1c';
-                    fb.textContent = `Idade calculada: ${idade} ano(s). O projeto selecionado exige mínimo de ${minProj} anos.`;
+                    fb.textContent = `Idade calculada: ${idadeFmt}. O projeto selecionado exige mínimo de ${minProj} anos.`;
                 } else if (maxProj !== null && !isNaN(maxProj) && idade > maxProj) {
+                    fb.style.display = 'block';
                     fb.style.color = '#b91c1c';
-                    fb.textContent = `Idade calculada: ${idade} ano(s). O projeto selecionado permite até ${maxProj} anos.`;
+                    fb.textContent = `Idade calculada: ${idadeFmt}. O projeto selecionado permite até ${maxProj} anos.`;
                 } else {
-                    fb.style.color = '#98040f';
-                    fb.textContent = `Idade calculada: ${idade} ano(s) completos.`;
+                    fb.style.display = 'none';
+                    fb.textContent = '';
                 }
 
                 if (currentStudentData) currentStudentData.idade = idade;
@@ -6074,6 +6902,7 @@
                     try { ex = typeof mat.respostas_extras === 'string' ? JSON.parse(mat.respostas_extras) : mat.respostas_extras; } catch(e) {}
                 }
                 preencher('mat_nome_social', mat.nome_social || ex.nome_social || '');
+                preencher('mat_contato_emergencia', formatarTelefoneValor(mat.contato_emergencia || mat.telefone_emergencia || ex.contato_emergencia || ex.telefone_emergencia || ''));
                 preencher('mat_altura', mat.altura || ex.altura || '');
                 preencher('mat_peso', mat.peso || ex.peso || '');
                 const normSit = v => String(v || '').trim().toLowerCase() === 'empregado' ? 'CLT' : v;
@@ -6180,7 +7009,7 @@
                 const clean = (v) => {
                     if (v === undefined || v === null) return '';
                     const s = String(v).trim();
-                    if (!s || s === '—' || s === '-' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return '';
+                    if (!s || s === '\u2014' || s === '-' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return '';
                     return s;
                 };
                 const resolvido = typeof resolverDadosMatricula === 'function' ? resolverDadosMatricula(d) : {};

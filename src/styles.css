@@ -479,16 +479,23 @@
     box-shadow: 0 10px 15px #0001;
   }
   .menu-toggle {
-    display: block;
-  }
-  header .button {
-    margin-left: auto;
+    display: inline-flex;
   }
 }
 
 @media (max-width: 639px) {
   .shell {
-    width: calc(100% - 40px);
+    width: calc(100% - 32px);
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-mark {
+    height: 42px;
+  }
+  .brand small {
+    font-size: 7.5px;
+    letter-spacing: 0.05em;
   }
   .section-space {
     padding-block: 58px;

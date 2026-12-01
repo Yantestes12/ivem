@@ -37,7 +37,7 @@ export function Header() {
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <div className="shell flex min-h-24 items-center justify-between gap-5">
+      <div className="shell flex min-h-20 sm:min-h-24 items-center justify-between gap-2.5 sm:gap-5">
         <Brand />
         <nav
           id="navigation"
@@ -65,23 +65,28 @@ export function Header() {
               </a>
             );
           })}
-          <a className="text-brand sm:hidden" href={resolveIvemHref('/cadastrese.html')}>
+          <a className="text-brand xl:hidden" href={resolveIvemHref('/cadastrese.html')}>
             Cadastre-se ↗
           </a>
         </nav>
-        <a className="button compact hidden sm:inline-flex" href={resolveIvemHref('/cadastrese.html')}>
-          Cadastre-se <ArrowUpRight size={17} />
-        </a>
-        <button
-          ref={toggle}
-          className="menu-toggle icon-button"
-          aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-          aria-expanded={open}
-          aria-controls="navigation"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 xl:ml-0">
+          <a
+            className="button compact whitespace-nowrap px-3! py-2.5! text-xs sm:px-4! sm:py-3!"
+            href={resolveIvemHref('/cadastrese.html')}
+          >
+            Cadastre-se <ArrowUpRight size={14} className="shrink-0" />
+          </a>
+          <button
+            ref={toggle}
+            className="menu-toggle icon-button shrink-0"
+            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={open}
+            aria-controls="navigation"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
     </header>
   );

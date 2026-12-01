@@ -1,0 +1,147 @@
+{
+  "title": "Transparência – Instituto IVEM",
+  "description": "Transparência e prestação de contas do Instituto IVEM, que desenvolve projetos esportivos sociais no estado do Rio de Janeiro.",
+  "heading": "Transparência e Prestação de Contas",
+  "intro": "Compromisso com a boa gestão e o uso responsável de cada recurso recebido.",
+  "sections": [
+    {
+      "id": "compromisso",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Compromisso com a transparência"
+        },
+        {
+          "tag": "p",
+          "text": "O Instituto IVEM trabalha com recursos públicos e privados destinados à promoção do esporte e da cidadania. Por isso, temos compromisso permanente com a transparência na gestão, na aplicação dos recursos e na divulgação dos resultados de cada projeto."
+        }
+      ]
+    },
+    {
+      "id": "documentos-institucionais",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Documentos Institucionais"
+        },
+        {
+          "tag": "h3",
+          "text": "Transparência 1 - IVEM (Discricionárias e Legais)"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar XLSX",
+          "href": "/uploads/transparencia/discricionarias-legais-ivem.xlsx"
+        },
+        {
+          "tag": "h3",
+          "text": "Transparência 2 - IVEM"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar XLSX",
+          "href": "/img/transparencia-ivem.xlsx"
+        },
+        {
+          "tag": "h3",
+          "text": "CNPJ"
+        },
+        {
+          "tag": "a",
+          "text": "Ver e Baixar PDF",
+          "href": "/img/cnpj-ivem.pdf"
+        },
+        {
+          "tag": "h3",
+          "text": "Painel Discricionárias"
+        },
+        {
+          "tag": "a",
+          "text": "Ver e Baixar PDF",
+          "href": "/img/discricionarias-legais-paineis-parcerias-ivem-07-04-26.pdf"
+        },
+        {
+          "tag": "h3",
+          "text": "Painel Discricionárias (Planilha)"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar XLSX",
+          "href": "/img/discricionarias-legais-paineis-parcerias-ivem-07-04-26.xlsx"
+        },
+        {
+          "tag": "h3",
+          "text": "Planilha de Parcerias IVEM"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar XLSX",
+          "href": "/img/trasparencia-13-15-26-ive.xlsx"
+        }
+      ]
+    },
+    {
+      "id": "termos-fomento",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Termos de Fomento e Publicações no Diário Oficial da União"
+        },
+        {
+          "tag": "h3",
+          "text": "Termo de Fomento nº 989657/2025"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar PDF",
+          "href": "/documentos/transparencia/2025/termo-fomento-989657-2025-ivem.pdf"
+        },
+        {
+          "tag": "h3",
+          "text": "Publicação no DOU — Termo de Fomento nº 989657/2025"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar PDF",
+          "href": "/documentos/transparencia/2025/publicacao-dou-termo-fomento-989657-2025-ivem.pdf"
+        },
+        {
+          "tag": "h3",
+          "text": "Termo de Fomento nº 989659/2025"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar PDF",
+          "href": "/documentos/transparencia/2025/termo-fomento-989659-2025-ivem.pdf"
+        },
+        {
+          "tag": "h3",
+          "text": "Publicação no DOU — Termo de Fomento nº 989659/2025"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar PDF",
+          "href": "/documentos/transparencia/2025/publicacao-dou-termo-fomento-989659-2025-ivem.pdf"
+        },
+        {
+          "tag": "h3",
+          "text": "Termo de Fomento nº 989668/2025"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar PDF",
+          "href": "/documentos/transparencia/2025/termo-fomento-989668-2025-ivem.pdf"
+        },
+        {
+          "tag": "h3",
+          "text": "Publicação no DOU — Termo de Fomento nº 989668/2025"
+        },
+        {
+          "tag": "a",
+          "text": "Baixar PDF",
+          "href": "/documentos/transparencia/2025/publicacao-dou-termo-fomento-989668-2025-ivem.pdf"
+        }
+      ]
+    }
+  ]
+}

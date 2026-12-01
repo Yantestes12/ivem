@@ -1,0 +1,29 @@
+{
+  "title": "Contato – Instituto IVEM",
+  "description": "Entre em contato com o Instituto IVEM para parcerias, implantação de núcleos esportivos, dúvidas e sugestões.",
+  "heading": "Contato",
+  "intro": "Fale com o Instituto IVEM e conheça formas de apoiar nossos projetos.",
+  "sections": [
+    {
+      "id": "",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Envie sua mensagem"
+        },
+        {
+          "tag": "h2",
+          "text": "Informações de contato"
+        },
+        {
+          "tag": "p",
+          "text": "E-mail: contato@institutoivem.com.br"
+        },
+        {
+          "tag": "p",
+          "text": "Atuação: Estado do Rio de Janeiro – Brasil"
+        }
+      ]
+    }
+  ]
+}

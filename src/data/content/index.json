@@ -1,0 +1,172 @@
+{
+  "title": "Instituto IVEM – Esporte, Inclusão e Cidadania",
+  "description": "O Instituto IVEM leva projetos e eventos esportivos gratuitos para comunidades em todo o estado do Rio de Janeiro.",
+  "heading": "",
+  "intro": "",
+  "sections": [
+    {
+      "id": "",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "O esporte como ferramenta de transformação social"
+        },
+        {
+          "tag": "p",
+          "text": "O Instituto IVEM (Instituto Viver em Movimento) é uma instituição sem fins lucrativos que desenvolve e executa projetos e eventos esportivos gratuitos para pessoas de baixa renda em todo o estado do Rio de Janeiro."
+        },
+        {
+          "tag": "p",
+          "text": "Acreditamos que o esporte é um instrumento vivo de inclusão, saúde e cidadania. Em parceria com comunidades, escolas e poder público, realizamos ações esportivas gratuitas com metodologia focada no desenvolvimento integral de crianças, jovens, adultos e idosos."
+        },
+        {
+          "tag": "a",
+          "text": "Conheça o Instituto",
+          "href": "instituto.html"
+        },
+        {
+          "tag": "img",
+          "src": "/img/destaques/quem-somos.webp",
+          "text": "Participantes celebrando juntos em ação esportiva do Instituto IVEM"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Impacto no estado do Rio de Janeiro"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Projetos em destaque"
+        },
+        {
+          "tag": "img",
+          "src": "/img/destaques/projeto-transforma.webp",
+          "text": "Jovens, crianças e famílias em ação esportiva comunitária"
+        },
+        {
+          "tag": "h3",
+          "text": "Esporte que Transforma"
+        },
+        {
+          "tag": "p",
+          "text": "Núcleos gratuitos de recreação esportiva, corrida, futsal e futebol em comunidades de vulnerabilidade social."
+        },
+        {
+          "tag": "a",
+          "text": "Saiba mais",
+          "href": "projetos.html#esporte-que-transforma"
+        },
+        {
+          "tag": "img",
+          "src": "/img/destaques/projeto-mulheres.webp",
+          "text": "Mulheres se exercitando e celebrando com medalhas"
+        },
+        {
+          "tag": "h3",
+          "text": "Mulheres em Movimento"
+        },
+        {
+          "tag": "p",
+          "text": "Aulas coletivas de ginástica, dança e funcional para mulheres, promovendo saúde e fortalecimento comunitário."
+        },
+        {
+          "tag": "a",
+          "text": "Saiba mais",
+          "href": "projetos.html#mulheres-em-movimento"
+        },
+        {
+          "tag": "img",
+          "src": "/img/destaques/projeto-vida-ativa.webp",
+          "text": "Participantes 60+ exibindo medalhas em atividade ao ar livre"
+        },
+        {
+          "tag": "h3",
+          "text": "Vida Ativa 60+"
+        },
+        {
+          "tag": "p",
+          "text": "Programa específico para o público 60+, com atividades adaptadas e foco em autonomia e qualidade de vida."
+        },
+        {
+          "tag": "a",
+          "text": "Saiba mais",
+          "href": "projetos.html#vida-ativa"
+        }
+      ]
+    },
+    {
+      "id": "",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Seja parceiro do Instituto IVEM"
+        },
+        {
+          "tag": "p",
+          "text": "Empresas, órgãos públicos e pessoas físicas podem apoiar nossos projetos através de patrocínios, doações, editais e leis de incentivo ao esporte."
+        },
+        {
+          "tag": "p",
+          "text": "Com o seu apoio, conseguimos manter e ampliar os núcleos esportivos, formar equipes técnicas, adquirir materiais e levar saúde gratuita a mais famílias."
+        },
+        {
+          "tag": "a",
+          "text": "Entenda como apoiar",
+          "href": "captacao.html"
+        },
+        {
+          "tag": "h3",
+          "text": "Benefícios para parceiros"
+        },
+        {
+          "tag": "li",
+          "text": "Fortalecimento institucional com impacto social comprovado"
+        },
+        {
+          "tag": "li",
+          "text": "Visibilidade em uniformes, pórticos, materiais e eventos"
+        },
+        {
+          "tag": "li",
+          "text": "Relatórios periódicos e prestação de contas transparente"
+        },
+        {
+          "tag": "li",
+          "text": "Enquadramento em leis de incentivo ao esporte"
+        }
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "title": "Esporte que transforma vidas",
+      "text": "Projetos e eventos esportivos gratuitos levando saúde, integração e movimento para comunidades em todo o estado do Rio de Janeiro.",
+      "href": "projetos.html",
+      "label": "Conheça nossos projetos",
+      "image": "/img/destaques/hero-largada.webp"
+    },
+    {
+      "title": "Saúde, inclusão e cidadania",
+      "text": "Cada ação comunitária é um espaço vivo de acolhimento, convivência familiar e superação ao ar livre.",
+      "href": "instituto.html",
+      "label": "Saiba mais sobre o IVEM",
+      "image": "/img/destaques/hero-comunidade.webp"
+    },
+    {
+      "title": "Viver é estar em movimento.",
+      "text": "Crianças, jovens, adultos e idosos celebrando conquistas reais com acompanhamento de equipes qualificadas.",
+      "href": "captacao.html",
+      "label": "Seja parceiro",
+      "image": "/img/destaques/hero-chegada.webp"
+    }
+  ]
+}

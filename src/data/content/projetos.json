@@ -1,0 +1,90 @@
+{
+  "title": "Projetos – Instituto IVEM",
+  "description": "Conheça os projetos esportivos gratuitos do Instituto IVEM no estado do Rio de Janeiro.",
+  "heading": "Projetos",
+  "intro": "Esporte, saúde preventiva e cidadania em diferentes municípios do Estado do Rio de Janeiro.",
+  "sections": [
+    {
+      "id": "esporte-que-transforma",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Esporte que Transforma"
+        },
+        {
+          "tag": "p",
+          "text": "Iniciativa voltada à integração comunitária de crianças, adolescentes, jovens e famílias por meio de núcleos gratuitos de recreação esportiva, corridas comunitárias, futsal e futebol. O foco é desenvolver habilidades físicas, emocionais e cidadãs, promovendo disciplina, respeito e trabalho em equipe."
+        },
+        {
+          "tag": "li",
+          "text": "Atividades e kits 100% gratuitos para os beneficiários"
+        },
+        {
+          "tag": "li",
+          "text": "Acompanhamento pedagógico e técnico qualificado"
+        },
+        {
+          "tag": "li",
+          "text": "Integração entre famílias, escolas e espaços públicos"
+        },
+        {
+          "tag": "img",
+          "src": "/img/destaques/projeto-transforma.webp",
+          "text": "Jovens, crianças e famílias participando de ação esportiva do Instituto IVEM"
+        }
+      ]
+    },
+    {
+      "id": "mulheres-em-movimento",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Mulheres em Movimento"
+        },
+        {
+          "tag": "p",
+          "text": "Projeto dedicado à saúde física, autoestima e bem-estar de mulheres, com aulas coletivas de ginástica, alongamento, dança, caminhadas e atividades funcionais. Além da prática esportiva regular, promove prevenção em saúde e fortalecimento de redes comunitárias."
+        },
+        {
+          "tag": "li",
+          "text": "Aulas dinâmicas de dança, alongamento e funcional"
+        },
+        {
+          "tag": "li",
+          "text": "Estímulo à saúde preventiva e qualidade de vida"
+        },
+        {
+          "tag": "img",
+          "src": "/img/destaques/projeto-mulheres.webp",
+          "text": "Mulheres em atividade coletiva de dança e alongamento no Instituto IVEM"
+        }
+      ]
+    },
+    {
+      "id": "vida-ativa",
+      "blocks": [
+        {
+          "tag": "h2",
+          "text": "Vida Ativa 60+"
+        },
+        {
+          "tag": "p",
+          "text": "Programa voltado para pessoas idosas, com foco em mobilidade, equilíbrio, saúde cardiovascular, convivência afetiva e autonomia no dia a dia. As atividades e caminhadas são adaptadas às necessidades de cada grupo, sempre respeitando limites individuais."
+        },
+        {
+          "tag": "li",
+          "text": "Exercícios seguros e caminhadas orientadas ao ar livre"
+        },
+        {
+          "tag": "li",
+          "text": "Valorização da convivência ativa e da longevidade saudável"
+        },
+        {
+          "tag": "img",
+          "src": "/img/destaques/projeto-vida-ativa.webp",
+          "text": "Participantes 60+ exibindo medalhas conquistadas em ação do Instituto IVEM"
+        }
+      ]
+    }
+  ]
+}

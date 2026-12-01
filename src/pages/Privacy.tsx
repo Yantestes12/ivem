@@ -1,5 +1,5 @@
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
-import { PageHero } from '../components/UI';
+import { PageHero, WaveDivider } from '../components/UI';
 import { resolveIvemHref } from '../utils/paths';
 
 const toc = [
@@ -27,12 +27,12 @@ export function Privacy() {
             <ArrowLeft size={18} /> Voltar para Transparência
           </a>
           <span className="inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2 text-xs font-bold text-brand">
-            <ShieldCheck size={16} /> Versão 1.0 – Em vigor desde 28/08/2026
+            <ShieldCheck size={16} /> Versão 1.0, em vigor desde 28/08/2026
           </span>
         </div>
 
         <div className="grid items-start gap-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-14">
-          <aside className="rounded-tr-[40px] bg-paper p-6 lg:sticky lg:top-28">
+          <aside className="rounded-2xl bg-paper p-6 lg:sticky lg:top-28">
             <h2 id="toc-privacidade" className="mb-4 text-lg font-bold">
               Navegação do Documento
             </h2>
@@ -58,18 +58,22 @@ export function Privacy() {
           <article className="min-w-0 space-y-10 leading-relaxed text-muted">
             <section id="secao-1" className="rounded-2xl border border-black/10 bg-white p-8">
               <h2 className="mb-4 text-2xl font-bold text-ink">1. Identificação e Contato</h2>
-              <p><strong>Nome Empresarial:</strong> Instituto Viver em Movimento - IVEM</p>
-              <p><strong>CNPJ:</strong> 12.713.711/0001-92</p>
-              <p className="mt-2">
-                <strong>Endereço:</strong> Rua José Francisco Sanguedo, nº 98, Centro, Campos dos
-                Goytacazes - RJ, CEP 28010-290.
+              <p>
+                <strong>Nome Empresarial:</strong> Instituto Viver em Movimento (IVEM)
+              </p>
+              <p>
+                <strong>CNPJ:</strong> 12.713.711/0001-92
               </p>
               <p className="mt-2">
-                <strong>Contato Geral / DPO:</strong>{' '}
+                <strong>Endereço:</strong> Rua José Francisco Sanguedo, nº 98, Centro, Campos dos
+                Goytacazes, RJ, CEP 28010-290.
+              </p>
+              <p className="mt-2">
+                <strong>Contato Geral e DPO:</strong>{' '}
                 <a className="text-brand underline" href="mailto:contato@institutoivem.com.br">
                   contato@institutoivem.com.br
                 </a>{' '}
-                ·{' '}
+                |{' '}
                 <a className="text-brand underline" href="mailto:ivemcomunic@gmail.com">
                   ivemcomunic@gmail.com
                 </a>
@@ -85,11 +89,34 @@ export function Privacy() {
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 {[
-                  ['2.1 Identificação e Responsável', ['Nome Completo', 'Nome Social (Opcional)', 'CPF', 'Data de Nascimento', 'Gênero', 'Senha']],
-                  ['2.2 Materiais e Uniformes', ['Altura', 'Peso', 'Número do Calçado', 'Tamanho da Camisa', 'Tamanho da Bermuda']],
-                  ['2.3 Dados Estatísticos', ['Raça / Cor', 'UF e Cidade de Nascimento', 'Escolaridade', 'Renda Mensal Familiar']],
-                  ['2.4 Localização e Contato', ['CEP, Logradouro, Número e Complemento', 'Bairro, Cidade e UF', 'Telefone', 'E-mail de Contato']],
-                  ['2.5 Dados de Saúde', ['Uso de medicamento contínuo', 'Alergia a medicamentos', 'Possui plano de saúde', 'Acompanhamento médico regular', 'Restrição médica para atividades físicas', 'Deficiência ou necessidade especial', 'Envio de laudos ou documentos']],
+                  [
+                    '2.1 Identificação e Responsável',
+                    ['Nome Completo', 'Nome Social (Opcional)', 'CPF', 'Data de Nascimento', 'Gênero', 'Senha'],
+                  ],
+                  [
+                    '2.2 Materiais e Uniformes',
+                    ['Altura', 'Peso', 'Número do Calçado', 'Tamanho da Camisa', 'Tamanho da Bermuda'],
+                  ],
+                  [
+                    '2.3 Dados Estatísticos',
+                    ['Raça / Cor', 'UF e Cidade de Nascimento', 'Escolaridade', 'Renda Mensal Familiar'],
+                  ],
+                  [
+                    '2.4 Localização e Contato',
+                    ['CEP, Logradouro, Número e Complemento', 'Bairro, Cidade e UF', 'Telefone', 'E-mail de Contato'],
+                  ],
+                  [
+                    '2.5 Dados de Saúde',
+                    [
+                      'Uso de medicamento contínuo',
+                      'Alergia a medicamentos',
+                      'Possui plano de saúde',
+                      'Acompanhamento médico regular',
+                      'Restrição médica para atividades físicas',
+                      'Deficiência ou necessidade especial',
+                      'Envio de laudos ou documentos',
+                    ],
+                  ],
                   ['2.6 Redes Sociais (Opcional)', ['Nome da Rede Social', 'Usuário ou Link de Perfil']],
                 ].map(([sub, items]) => (
                   <div key={String(sub)} className="rounded-xl bg-paper p-5">
@@ -102,10 +129,18 @@ export function Privacy() {
                   </div>
                 ))}
               </div>
-              <h3 className="mt-6 mb-2 text-lg font-bold text-ink">2.7 Dados Inerentes à Modalidade</h3>
+              <h3 className="mt-6 mb-2 text-lg font-bold text-ink">
+                2.7 Dados Inerentes à Modalidade
+              </h3>
               <ul className="list-disc space-y-2 pl-6 text-sm">
-                <li>Dados de tempo de trajeto, incluindo cálculos derivados (tempo médio, velocidade média etc.).</li>
-                <li>Especificações adicionais de uniformes/materiais ou equipamentos inerentes à modalidade esportiva.</li>
+                <li>
+                  Dados de tempo de trajeto, incluindo cálculos derivados (tempo médio, velocidade
+                  média etc.).
+                </li>
+                <li>
+                  Especificações adicionais de uniformes, materiais ou equipamentos inerentes à
+                  modalidade esportiva.
+                </li>
               </ul>
             </section>
 
@@ -129,18 +164,35 @@ export function Privacy() {
               <p>
                 Os dados de saúde descritos no subitem 2.5 e demais dados sensíveis são tratados
                 exclusivamente para segurança física em atendimento e cumprimento de obrigações
-                legais/regulatórias conforme a ANPD e a LGPD.
+                legais e regulatórias conforme a ANPD e a LGPD.
               </p>
             </section>
 
             <section id="secao-5" className="space-y-3 rounded-2xl border border-black/10 bg-white p-8">
               <h2 className="mb-4 text-2xl font-bold text-ink">5. Finalidade dos Dados Coletados</h2>
-              <p><strong>5.1 Identificação:</strong> comprovação junto aos órgãos públicos concedentes (Ministério do Esporte, Educação, Saúde) e listas oficiais regulares/de reserva.</p>
-              <p><strong>5.2 Materiais:</strong> confecção e entrega de uniformes e kits esportivos.</p>
-              <p><strong>5.3 Estatísticos:</strong> indicadores sociais exigidos pelos termos de fomento.</p>
-              <p><strong>5.4 Localização e Contato:</strong> cobertura geográfica e notificações sobre projetos ou termos.</p>
-              <p><strong>5.5 Saúde:</strong> alerta imediato a equipes médicas e de emergência durante aulas e eventos.</p>
-              <p><strong>5.6 e 5.7 Redes Sociais e Modalidade:</strong> divulgação institucional e apuração/ranqueamento público de resultados em provas esportivas.</p>
+              <p>
+                <strong>5.1 Identificação:</strong> comprovação junto aos órgãos públicos concedentes
+                (Ministério do Esporte, Educação, Saúde) e listas oficiais regulares e de reserva.
+              </p>
+              <p>
+                <strong>5.2 Materiais:</strong> confecção e entrega de uniformes e kits esportivos.
+              </p>
+              <p>
+                <strong>5.3 Estatísticos:</strong> indicadores sociais exigidos pelos termos de
+                fomento.
+              </p>
+              <p>
+                <strong>5.4 Localização e Contato:</strong> cobertura geográfica e notificações sobre
+                projetos ou termos.
+              </p>
+              <p>
+                <strong>5.5 Saúde:</strong> alerta imediato a equipes médicas e de emergência durante
+                aulas e eventos.
+              </p>
+              <p>
+                <strong>5.6 e 5.7 Redes Sociais e Modalidade:</strong> divulgação institucional e
+                apuração de resultados em provas esportivas.
+              </p>
             </section>
 
             <section id="secao-6" className="space-y-3 rounded-2xl border border-black/10 bg-white p-8">
@@ -151,8 +203,8 @@ export function Privacy() {
                 <a className="text-brand underline" href={resolveIvemHref('/transparencia.html')}>
                   Portal da Transparência
                 </a>
-                ), equipes instrutoras e prestadores médicos de emergência (SAMU/Corpo de Bombeiros),
-                ou mediante ordem judicial.
+                ), equipes instrutoras e prestadores médicos de emergência (SAMU e Corpo de
+                Bombeiros), ou mediante ordem judicial.
               </p>
             </section>
 
@@ -160,8 +212,8 @@ export function Privacy() {
               <h2 className="mb-4 text-2xl font-bold text-ink">7. Armazenamento</h2>
               <p>
                 Os dados são armazenados conforme exigência dos termos de fomento por período não
-                inferior a <strong>10 (dez) anos</strong>, em servidores e serviços em nuvem seguros
-                (como Google e AWS) além de arquivos físicos controlados na sede do Instituto.
+                inferior a <strong>10 (dez) anos</strong>, em servidores e serviços em nuvem seguros,
+                além de arquivos físicos controlados na sede do Instituto.
               </p>
             </section>
 
@@ -170,6 +222,10 @@ export function Privacy() {
               <p className="mb-4">
                 O titular pode exercer seus direitos de correção, anonimização, exclusão definitiva
                 ou retirada de consentimento através da{' '}
+                <a className="text-brand underline" href={resolveIvemHref('/ouvidoria.html')}>
+                  Ouvidoria Institucional
+                </a>
+                , da{' '}
                 <a className="text-brand underline" href={resolveIvemHref('/contato.html')}>
                   página de contato
                 </a>{' '}
@@ -182,7 +238,9 @@ export function Privacy() {
             </section>
 
             <section id="secao-9" className="rounded-2xl border border-black/10 bg-white p-8">
-              <h2 className="mb-4 text-2xl font-bold text-ink">9. Segurança do Armazenamento dos Dados</h2>
+              <h2 className="mb-4 text-2xl font-bold text-ink">
+                9. Segurança do Armazenamento dos Dados
+              </h2>
               <p>
                 Todas as senhas são armazenadas exclusivamente mediante criptografia padrão da
                 indústria, com controle de acesso restrito a colaboradores autenticados pelo período
@@ -192,6 +250,7 @@ export function Privacy() {
           </article>
         </div>
       </div>
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }

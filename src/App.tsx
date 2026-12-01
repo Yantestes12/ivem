@@ -3,6 +3,7 @@ import { Header, Footer } from './components/Layout';
 import { Home } from './pages/Home';
 import { Institutional } from './pages/Institutional';
 import { Gallery } from './pages/Gallery';
+import { Ouvidoria } from './pages/Ouvidoria';
 import { Contact } from './pages/Contact';
 import { Documents, Notices } from './pages/Documents';
 import { Registration } from './pages/Registration';
@@ -25,6 +26,7 @@ const pages: Record<string, React.ReactNode> = {
   '/projetos.html': <Institutional name="projetos" />,
   '/captacao.html': <Institutional name="captacao" />,
   '/galeria.html': <Gallery />,
+  '/ouvidoria.html': <Ouvidoria />,
   '/contato.html': <Contact />,
   '/transparencia.html': <Documents />,
   '/editais.html': <Notices />,
@@ -51,14 +53,14 @@ export function App() {
     document.title =
       data?.title ||
       (key === 'editais'
-        ? 'Editais – Instituto IVEM'
+        ? 'Editais | Instituto IVEM'
         : key.startsWith('artigos')
-          ? 'Artigos e Comunicados – Instituto IVEM'
+          ? 'Artigos e Comunicados | Instituto IVEM'
           : key === 'privacidade' || key === 'termos_de_privacidade'
-            ? 'Termos de Privacidade (LGPD) – Instituto IVEM'
+            ? 'Termos de Privacidade (LGPD) | Instituto IVEM'
             : key === 'regulamento-campanhas' || key === 'regulamento'
-              ? 'Regulamento de campanhas institucionais – Instituto IVEM'
-              : 'Página não encontrada – IVEM');
+              ? 'Regulamento de Campanhas Institucionais | Instituto IVEM'
+              : 'Página não encontrada | IVEM');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(
@@ -66,7 +68,7 @@ export function App() {
         (key === 'regulamento-campanhas' || key === 'regulamento'
           ? 'Regulamento geral de campanhas institucionais: participação, divulgação, brindes e proteção de dados.'
           : key === 'privacidade' || key === 'termos_de_privacidade'
-            ? 'Termos de Privacidade e LGPD do Instituto Viver em Movimento - IVEM.'
+            ? 'Termos de Privacidade e LGPD do Instituto Viver em Movimento (IVEM).'
             : data?.description) ||
           'Instituto Viver em Movimento. Esporte, inclusão e cidadania no Rio de Janeiro.',
       );

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, X, Maximize2, Images } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Maximize2, X } from 'lucide-react';
 import content from '../data/content/galeria.json';
 import { PageHero, WaveDivider } from '../components/UI';
 import { GalleryImage } from '../components/GalleryImage';
@@ -90,11 +90,11 @@ export function Gallery() {
       <section className="shell section-space">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="eyebrow flex items-center gap-2 text-brand">
-              <Images size={15} /> REGISTROS DE EXECUÇÃO · ACERVO COMPLETO
+            <p className="eyebrow border-l-[3px] border-brand pl-3 text-brand">
+              ACERVO FOTOGRÁFICO
             </p>
             <h2 className="display mt-2 text-3xl md:text-4xl">
-              Movimento real em <span className="text-brand">cada registro.</span>
+              Registros das ações esportivas e comunitárias
             </h2>
           </div>
           <p className="text-sm font-semibold text-muted">
@@ -103,11 +103,11 @@ export function Gallery() {
           </p>
         </div>
 
-        {/* Filtros por momento da execução */}
+        {/* Filtros por momento */}
         <div
           className="mb-9 flex flex-wrap gap-2.5"
           role="toolbar"
-          aria-label="Filtrar fotos por momento do evento"
+          aria-label="Filtrar fotos por etapa do evento"
         >
           {categories.map((cat) => {
             const active = cat.label === activeCategory;
@@ -133,7 +133,7 @@ export function Gallery() {
             return (
               <button
                 type="button"
-                className="kinetic-card group relative overflow-hidden rounded-tr-[44px] rounded-bl-2xl bg-paper text-left shadow-xs"
+                className="kinetic-card group relative overflow-hidden rounded-2xl bg-paper text-left shadow-xs"
                 key={p.src}
                 aria-label={`Ampliar: ${p.text}`}
                 onClick={(e) => {
@@ -148,21 +148,20 @@ export function Gallery() {
                   alt={p.text}
                   orientation={p.orientation}
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/68 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
                 {p.category && (
-                  <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold tracking-wide text-white backdrop-blur-xs">
+                  <span className="pointer-events-none absolute left-4 bottom-4 rounded-md bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                     {p.category}
                   </span>
                 )}
-                <span className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-white/95 p-3 text-ink shadow-md transition-transform duration-300 group-hover:scale-110">
-                  <Maximize2 size={17} />
+                <span className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-white/95 p-2.5 text-ink shadow-md opacity-0 transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <Maximize2 size={16} />
                 </span>
               </button>
             );
           })}
         </div>
 
-        {/* Paginação progressiva rápida + opção de mostrar todas */}
         {remaining > 0 && (
           <div className="mt-12 flex flex-wrap items-center justify-center gap-4 border-t border-black/8 pt-10">
             <button
@@ -185,7 +184,7 @@ export function Gallery() {
         )}
       </section>
 
-      <WaveDivider bg="#ffffff" fill="#191b22" accent="#cb0615" />
+      <WaveDivider bg="#ffffff" fill="#191b22" />
 
       <dialog
         ref={dialog}
@@ -227,15 +226,12 @@ export function Gallery() {
               </button>
               <div aria-live="polite" className="text-center">
                 {currentModalPhoto.category && (
-                  <span className="eyebrow block text-[10px] text-azure">
+                  <span className="eyebrow block text-[10px] text-white/70">
                     {currentModalPhoto.category}
                   </span>
                 )}
                 <p className="mt-0.5 text-sm text-white/90">
-                  {currentModalPhoto.text} ·{' '}
-                  <strong className="tabular-nums">
-                    {selected + 1}/{filteredPhotos.length}
-                  </strong>
+                  {currentModalPhoto.text} ({selected + 1} de {filteredPhotos.length})
                 </p>
               </div>
               <button

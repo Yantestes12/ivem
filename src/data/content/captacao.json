@@ -1,8 +1,8 @@
 {
-  "title": "Captação de Recursos – Instituto IVEM",
+  "title": "Captação de Recursos | Instituto IVEM",
   "description": "Captação de recursos do Instituto IVEM: doações, parcerias e leis de incentivo para manter e ampliar projetos esportivos no estado do Rio de Janeiro.",
   "heading": "Captação de Recursos",
-  "intro": "Parcerias transparentes que mantêm nossos projetos esportivos vivos em todo o estado do Rio de Janeiro.",
+  "intro": "Parcerias institucionais com prestação de contas aberta para manter e ampliar projetos esportivos gratuitos no estado do Rio de Janeiro.",
   "sections": [
     {
       "id": "",
@@ -13,7 +13,7 @@
         },
         {
           "tag": "p",
-          "text": "O Instituto IVEM constrói uma rede sólida de parceiros públicos e privados para manter e ampliar núcleos e eventos esportivos gratuitos nas comunidades do estado do Rio de Janeiro. A captação garante profissionais qualificados, kits gratuitos, medalhas, estrutura segura e acompanhamento contínuo aos beneficiários."
+          "text": "O Instituto IVEM constrói parcerias públicas e privadas para manter e ampliar núcleos e eventos esportivos gratuitos nas comunidades do estado do Rio de Janeiro. A captação garante profissionais qualificados, kits gratuitos, medalhas, estrutura segura e acompanhamento contínuo aos participantes."
         },
         {
           "tag": "img",
@@ -35,7 +35,7 @@
         },
         {
           "tag": "p",
-          "text": "Pessoas físicas e jurídicas podem apoiar diretamente os projetos do IVEM por meio de doações financeiras ou de materiais esportivos. Esses recursos são direcionados para a manutenção dos núcleos, uniformes, equipamentos e ações de formação cidadã."
+          "text": "Pessoas físicas e jurídicas podem apoiar diretamente os projetos do IVEM por meio de doações financeiras ou de materiais esportivos. Esses recursos são direcionados para a manutenção dos núcleos, uniformes, equipamentos e atividades comunitárias."
         },
         {
           "tag": "h3",
@@ -43,7 +43,7 @@
         },
         {
           "tag": "p",
-          "text": "O IVEM atua na estruturação de projetos enquadrados em leis federais e estaduais de incentivo ao esporte, permitindo que empresas destinem parte de seus impostos a iniciativas com impacto social comprovado."
+          "text": "O IVEM atua na estruturação de projetos enquadrados em leis federais e estaduais de incentivo ao esporte, permitindo que empresas destinem parte de seus impostos a iniciativas com resultados documentados."
         },
         {
           "tag": "h3",
@@ -60,11 +60,11 @@
       "blocks": [
         {
           "tag": "h2",
-          "text": "Vamos construir um projeto juntos?"
+          "text": "Vamos estruturar uma parceria?"
         },
         {
           "tag": "p",
-          "text": "Se a sua empresa, organização ou órgão público deseja investir em esporte com impacto social real, o Instituto IVEM pode desenvolver um projeto sob medida para seu território de atuação."
+          "text": "Se a sua empresa, organização ou órgão público deseja apoiar projetos esportivos gratuitos, nossa equipe técnica pode apresentar propostas adequadas ao seu território de atuação."
         },
         {
           "tag": "h3",
@@ -76,7 +76,7 @@
         },
         {
           "tag": "p",
-          "text": "Informe no assunto: “Parceria / Captação de recursos”."
+          "text": "Informe no assunto: Parceria ou Captação de recursos."
         },
         {
           "tag": "a",

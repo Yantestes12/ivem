@@ -5,13 +5,13 @@ import { normalizeIvemPath, resolveIvemAsset, resolveIvemHref } from '../utils/p
 
 export function Brand({ dark = false }: { dark?: boolean }) {
   return (
-    <a className="brand" href={resolveIvemHref('/index.html')} aria-label="IVEM — página inicial">
+    <a className="brand" href={resolveIvemHref('/index.html')} aria-label="IVEM, página inicial">
       {!dark ? (
         <img
           src={resolveIvemAsset('/img/logo-ivem.png')}
           alt=""
           width={60}
-          height={54}
+          height={52}
           className="brand-mark"
         />
       ) : (
@@ -37,7 +37,7 @@ export function Header() {
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <div className="shell flex min-h-20 sm:min-h-24 items-center justify-between gap-2.5 sm:gap-5">
+      <div className="shell flex min-h-20 items-center justify-between gap-2.5 sm:min-h-24 sm:gap-4">
         <Brand />
         <nav
           id="navigation"
@@ -99,12 +99,12 @@ export function Footer() {
         <div>
           <Brand dark />
           <p className="mt-6 max-w-sm text-sm text-white/65">
-            Instituto Viver em Movimento — projetos esportivos gratuitos para pessoas de baixa renda
+            Instituto Viver em Movimento: projetos e eventos esportivos gratuitos para comunidades
             em todo o estado do Rio de Janeiro.
           </p>
         </div>
         <div>
-          <h2 className="eyebrow mb-5 text-white/50">Explore</h2>
+          <h2 className="eyebrow mb-5 text-white/50">Navegação</h2>
           <div className="grid grid-cols-2 gap-3 text-sm">
             {navigation.slice(1).map(([label, href]) => (
               <a className="hover:underline" key={href} href={resolveIvemHref(href)}>
@@ -114,20 +114,34 @@ export function Footer() {
           </div>
         </div>
         <div>
-          <h2 className="eyebrow mb-5 text-white/50">Vamos conversar</h2>
+          <h2 className="eyebrow mb-5 text-white/50">Atendimento e Sede</h2>
           <a className="break-all text-sm underline underline-offset-4" href={`mailto:${email}`}>
             {email}
           </a>
           <p className="mt-3 text-xs leading-6 text-white/75">
-            Rua José Francisco Sanguedo, nº 98, Centro<br />
-            Campos dos Goytacazes - RJ · CEP 28010-290<br />
+            Rua José Francisco Sanguedo, nº 98, Centro
+            <br />
+            Campos dos Goytacazes, RJ, CEP 28010-290
+            <br />
             CNPJ: 12.713.711/0001-92
           </p>
           <div className="mt-4 flex flex-wrap gap-4 text-xs">
-            <a className="underline text-white/80 hover:text-white" href={resolveIvemHref('/privacidade.html')}>
+            <a
+              className="text-white/80 underline hover:text-white"
+              href={resolveIvemHref('/ouvidoria.html')}
+            >
+              Ouvidoria
+            </a>
+            <a
+              className="text-white/80 underline hover:text-white"
+              href={resolveIvemHref('/privacidade.html')}
+            >
               Termos de Privacidade
             </a>
-            <a className="underline text-white/80 hover:text-white" href={resolveIvemHref('/regulamento-campanhas.html')}>
+            <a
+              className="text-white/80 underline hover:text-white"
+              href={resolveIvemHref('/regulamento-campanhas.html')}
+            >
               Regulamento
             </a>
           </div>
@@ -135,7 +149,7 @@ export function Footer() {
       </div>
       <div className="shell flex flex-wrap justify-between gap-3 border-t border-white/15 py-6 text-xs text-white/50">
         <span>© {new Date().getFullYear()} Instituto IVEM.</span>
-        <span>Esporte. Inclusão. Cidadania.</span>
+        <span>Instituto Viver em Movimento | CNPJ 12.713.711/0001-92</span>
       </div>
     </footer>
   );

@@ -77,7 +77,7 @@ export function Institutional({ name }: { name: 'instituto' | 'projetos' | 'capt
                           : resolveIvemAsset(img.src || '')
                       }
                       alt={img.text}
-                      className="aspect-[5/4] w-full rounded-tr-[80px] rounded-bl-3xl object-cover shadow-lg"
+                      className="aspect-[5/4] w-full rounded-2xl object-cover shadow-lg"
                       loading="lazy"
                       decoding="async"
                     />
@@ -89,17 +89,12 @@ export function Institutional({ name }: { name: 'instituto' | 'projetos' | 'capt
               <WaveDivider
                 bg={isPaper ? '#f5f4f1' : '#ffffff'}
                 fill={nextIsPaper ? '#f5f4f1' : '#ffffff'}
-                accent={isPaper ? '#009fe3' : '#cb0615'}
               />
             )}
           </div>
         );
       })}
-      <WaveDivider
-        bg={lastIsPaper ? '#f5f4f1' : '#ffffff'}
-        fill="#191b22"
-        accent="#cb0615"
-      />
+      <WaveDivider bg={lastIsPaper ? '#f5f4f1' : '#ffffff'} fill="#191b22" />
     </>
   );
 }

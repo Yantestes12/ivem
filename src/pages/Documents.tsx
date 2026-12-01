@@ -1,36 +1,40 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  FileText,
-  FileSpreadsheet,
   ArrowDownToLine,
-  Mail,
+  Building2,
   Calendar,
+  FileSpreadsheet,
+  FileText,
+  Mail,
+  MessageSquare,
   Search,
   ShieldCheck,
-  Building2,
 } from 'lucide-react';
 import content from '../data/content/transparencia.json';
 import noticesData from '../content/notices.json';
-import { PageHero, LinkButton } from '../components/UI';
+import { LinkButton, PageHero, WaveDivider } from '../components/UI';
 import { resolveIvemAsset, resolveIvemHref } from '../utils/paths';
 
 const institutionRows = [
-  { label: 'Razão Social', value: 'Instituto Viver em Movimento - IVEM' },
+  { label: 'Razão Social', value: 'Instituto Viver em Movimento (IVEM)' },
   {
     label: 'Endereço da Sede',
-    value: 'Rua José Francisco Sanguedo, nº 98, Centro, Campos dos Goytacazes - RJ, CEP 28010-290',
+    value:
+      'Rua José Francisco Sanguedo, nº 98, Centro, Campos dos Goytacazes, RJ, CEP 28010-290',
   },
   {
     label: 'Telefones Oficiais',
-    value: '(22) 99724-2826 · (22) 9909-9578',
+    value: '(22) 99724-2826 e (22) 9909-9578',
   },
   {
     label: 'Contatos Oficiais',
-    value: 'Institucional: contato@institutoivem.com.br · Contratações: institutoivemcontratacao@gmail.com · DPO (LGPD): ivemcomunic@gmail.com',
+    value:
+      'Institucional: contato@institutoivem.com.br | Contratações: institutoivemcontratacao@gmail.com | DPO (LGPD): ivemcomunic@gmail.com',
   },
   {
     label: 'Natureza Jurídica',
-    value: 'Organização da Sociedade Civil (OSC) · Associação Privada sem Fins Lucrativos (MROSC - Lei nº 13.019/2014)',
+    value:
+      'Organização da Sociedade Civil (OSC), Associação Privada sem Fins Lucrativos (MROSC, Lei nº 13.019/2014)',
   },
 ];
 
@@ -48,31 +52,31 @@ const institutionalDocuments = [
     type: 'PDF',
   },
   {
-    title: 'Painel Discricionárias e Legais — 07/04/2026 (PDF)',
+    title: 'Painel Discricionárias e Legais de 07/04/2026 (PDF)',
     text: 'Extrato visual de parcerias e emendas discricionárias e legais (Transferegov).',
     path: '/img/discricionarias-legais-paineis-parcerias-ivem-07-04-26.pdf',
     type: 'PDF',
   },
   {
-    title: 'Transparência 1 — Discricionárias e Legais (XLSX)',
+    title: 'Transparência 1: Discricionárias e Legais (XLSX)',
     text: 'Planilha completa de transparência e prestações de contas das parcerias do IVEM.',
     path: '/uploads/transparencia/discricionarias-legais-ivem.xlsx',
     type: 'XLSX',
   },
   {
-    title: 'Transparência 2 — Consolidação IVEM (XLSX)',
+    title: 'Transparência 2: Consolidação IVEM (XLSX)',
     text: 'Planilha consolidada dos instrumentos, saldos e liberações do Instituto IVEM.',
     path: '/img/transparencia-ivem.xlsx',
     type: 'XLSX',
   },
   {
-    title: 'Painel Discricionárias — Planilha Base (XLSX)',
+    title: 'Painel Discricionárias: Planilha Base (XLSX)',
     text: 'Planilha XLSX com os dados do Painel Discricionárias do Instituto IVEM.',
     path: '/img/painel-discricionarias-ivem.xlsx',
     type: 'XLSX',
   },
   {
-    title: 'Painel de Parcerias Discricionárias — 07/04/2026 (XLSX)',
+    title: 'Painel de Parcerias Discricionárias de 07/04/2026 (XLSX)',
     text: 'Planilha comparativa de parcerias discricionárias e legais (versão 07/04/2026).',
     path: '/img/discricionarias-legais-paineis-parcerias-ivem-07-04-26.xlsx',
     type: 'XLSX',
@@ -89,42 +93,42 @@ const partnershipDocuments = [
   {
     project: 'Corrida e Caminhada do Rio Sem Parar',
     title: 'Termo de Fomento nº 989657/2025',
-    subtitle: 'Termo nº 255/2025 · Ministério do Esporte · Valor: R$ 600.000,00',
+    subtitle: 'Termo nº 255/2025 | Ministério do Esporte | Valor: R$ 600.000,00',
     meta: 'Vigência: 29/12/2025 a 29/12/2026',
     path: '/documentos/transparencia/2025/termo-fomento-989657-2025-ivem.pdf',
   },
   {
     project: 'Corrida e Caminhada do Rio Sem Parar',
-    title: 'Publicação no DOU — Termo nº 989657/2025',
-    subtitle: 'Extrato oficial publicado no Diário Oficial da União · Seção 3',
+    title: 'Publicação no DOU: Termo nº 989657/2025',
+    subtitle: 'Extrato oficial publicado no Diário Oficial da União, Seção 3',
     meta: 'Publicação: 12/01/2026',
     path: '/documentos/transparencia/2025/publicacao-dou-termo-fomento-989657-2025-ivem.pdf',
   },
   {
     project: 'Movimenta Rio',
     title: 'Termo de Fomento nº 989659/2025',
-    subtitle: 'Ministério do Esporte · Valor: R$ 364.000,00',
+    subtitle: 'Ministério do Esporte | Valor: R$ 364.000,00',
     meta: 'Vigência: 29/12/2025 a 29/12/2026',
     path: '/documentos/transparencia/2025/termo-fomento-989659-2025-ivem.pdf',
   },
   {
     project: 'Movimenta Rio',
-    title: 'Publicação no DOU — Termo nº 989659/2025',
-    subtitle: 'Extrato oficial publicado no Diário Oficial da União · Seção 3',
+    title: 'Publicação no DOU: Termo nº 989659/2025',
+    subtitle: 'Extrato oficial publicado no Diário Oficial da União, Seção 3',
     meta: 'Publicação: 12/01/2026',
     path: '/documentos/transparencia/2025/publicacao-dou-termo-fomento-989659-2025-ivem.pdf',
   },
   {
     project: 'Esporte Sem Parar',
     title: 'Termo de Fomento nº 989668/2025',
-    subtitle: 'Termo nº 248/2025 · Ministério do Esporte · Valor: R$ 800.000,00',
+    subtitle: 'Termo nº 248/2025 | Ministério do Esporte | Valor: R$ 800.000,00',
     meta: 'Vigência: 24/12/2025 a 24/05/2027',
     path: '/documentos/transparencia/2025/termo-fomento-989668-2025-ivem.pdf',
   },
   {
     project: 'Esporte Sem Parar',
-    title: 'Publicação no DOU — Termo nº 989668/2025',
-    subtitle: 'Extrato oficial publicado no Diário Oficial da União · Seção 3',
+    title: 'Publicação no DOU: Termo nº 989668/2025',
+    subtitle: 'Extrato oficial publicado no Diário Oficial da União, Seção 3',
     meta: 'Publicação: 09/01/2026',
     path: '/documentos/transparencia/2025/publicacao-dou-termo-fomento-989668-2025-ivem.pdf',
   },
@@ -133,7 +137,7 @@ const partnershipDocuments = [
 export function Documents() {
   const projectFilters = useMemo(
     () => ['Todos', ...Array.from(new Set(partnershipDocuments.map((d) => d.project)))],
-    []
+    [],
   );
   const [selectedProject, setSelectedProject] = useState('Todos');
 
@@ -142,7 +146,7 @@ export function Documents() {
       selectedProject === 'Todos'
         ? partnershipDocuments
         : partnershipDocuments.filter((d) => d.project === selectedProject),
-    [selectedProject]
+    [selectedProject],
   );
 
   return (
@@ -183,7 +187,10 @@ export function Documents() {
               </a>
             </div>
             {institutionRows.map((row) => (
-              <div key={row.label} className="flex flex-col gap-1 p-6 md:flex-row md:items-center md:gap-8">
+              <div
+                key={row.label}
+                className="flex flex-col gap-1 p-6 md:flex-row md:items-center md:gap-8"
+              >
                 <span className="w-44 shrink-0 text-sm font-bold text-ink">{row.label}</span>
                 <span className="text-sm text-muted">{row.value}</span>
               </div>
@@ -219,7 +226,9 @@ export function Documents() {
         </div>
 
         <div className="mt-14 mb-6 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-10">
-          <h2 className="text-2xl font-bold">Termos de Fomento e Publicações no DOU (2025–2027)</h2>
+          <h2 className="text-2xl font-bold">
+            Termos de Fomento e Publicações no DOU (2025 a 2027)
+          </h2>
           <span className="rounded-full bg-paper px-4 py-2 text-xs">Ministério do Esporte</span>
         </div>
 
@@ -275,13 +284,24 @@ export function Documents() {
 
         <section
           aria-labelledby="governanca-e-editais"
-          className="mt-14 grid gap-6 border-t border-black/10 pt-10 md:grid-cols-3"
+          className="mt-14 grid gap-6 border-t border-black/10 pt-10 md:grid-cols-2 lg:grid-cols-4"
         >
           <div className="flex flex-col rounded-2xl border border-black/10 p-7">
+            <MessageSquare className="mb-5 text-brand" aria-hidden="true" />
+            <h2 className="mb-2 text-xl font-bold">Ouvidoria Institucional</h2>
+            <p className="mb-6 text-sm text-muted">
+              Registre manifestações com protocolo e acompanhe o atendimento pela nossa equipe.
+            </p>
+            <div className="mt-auto">
+              <LinkButton href="/ouvidoria.html">Acessar Ouvidoria</LinkButton>
+            </div>
+          </div>
+
+          <div className="flex flex-col rounded-2xl border border-black/10 p-7">
             <FileText className="mb-5 text-brand" aria-hidden="true" />
-            <h2 id="governanca-e-editais" className="mb-2 text-xl font-bold">
+            <h3 id="governanca-e-editais" className="mb-2 text-xl font-bold">
               Editais e Chamamentos
-            </h2>
+            </h3>
             <p className="mb-6 text-sm text-muted">
               Consulte cotações prévias, termos de referência e prazos vigentes para fornecedores.
             </p>
@@ -292,7 +312,7 @@ export function Documents() {
 
           <div className="flex flex-col rounded-2xl border border-black/10 p-7">
             <ShieldCheck className="mb-5 text-brand" aria-hidden="true" />
-            <h3 className="mb-2 text-xl font-bold">Termos de Privacidade (LGPD)</h3>
+            <h3 className="mb-2 text-xl font-bold">Termos de Privacidade</h3>
             <p className="mb-6 text-sm text-muted">
               Política oficial de proteção de dados (Lei nº 13.709/2018 e ECA) e contato do DPO.
             </p>
@@ -315,6 +335,7 @@ export function Documents() {
           </div>
         </section>
       </section>
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }
@@ -333,7 +354,7 @@ export function Notices() {
 
   const categories = useMemo(
     () => Array.from(new Set(noticesData.items.map((item) => item.categoria))),
-    []
+    [],
   );
 
   const filtered = useMemo(() => {
@@ -357,7 +378,7 @@ export function Notices() {
     <>
       <PageHero
         title="Editais e chamamentos"
-        intro="Acompanhe nossos processos seletivos e oportunidades de parceria."
+        intro="Acompanhe nossos processos seletivos e oportunidades de fornecimento e parceria."
       />
       <section className="shell section-space">
         <div className="mb-10 grid gap-6 md:grid-cols-2">
@@ -380,7 +401,7 @@ export function Notices() {
               abaixo com filtro por projeto e status.
             </p>
             <p className="mt-4 text-xs font-semibold text-ink">
-              CNPJ: 12.713.711/0001-92 ·{' '}
+              CNPJ: 12.713.711/0001-92 |{' '}
               <a className="underline" href={resolveIvemHref('/transparencia.html')}>
                 Portal da Transparência
               </a>
@@ -390,11 +411,17 @@ export function Notices() {
 
         <div className="mb-8 grid gap-4 rounded-2xl border border-black/10 bg-paper p-5 md:grid-cols-12 md:items-end">
           <div className="md:col-span-6">
-            <label htmlFor="ivem-search" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink">
+            <label
+              htmlFor="ivem-search"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink"
+            >
               Buscar Edital
             </label>
             <div className="relative">
-              <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
+              <Search
+                size={16}
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+              />
               <input
                 id="ivem-search"
                 type="search"
@@ -406,7 +433,10 @@ export function Notices() {
             </div>
           </div>
           <div className="md:col-span-3">
-            <label htmlFor="ivem-proj" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink">
+            <label
+              htmlFor="ivem-proj"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink"
+            >
               Projeto
             </label>
             <select
@@ -424,7 +454,10 @@ export function Notices() {
             </select>
           </div>
           <div className="md:col-span-3">
-            <label htmlFor="ivem-status" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink">
+            <label
+              htmlFor="ivem-status"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink"
+            >
               Status
             </label>
             <select
@@ -443,7 +476,8 @@ export function Notices() {
         <div className="space-y-4">
           {filtered.map((item) => {
             const isClosed =
-              item.status === 'encerrado' || (now !== null && now > new Date(item.dataLimite).getTime());
+              item.status === 'encerrado' ||
+              (now !== null && now > new Date(item.dataLimite).getTime());
             const pdfUrl = resolveIvemAsset(`/uploads/editais/${item.pdf}`);
             const extraTermo = (item as { termo?: string }).termo;
             return (
@@ -497,6 +531,7 @@ export function Notices() {
           )}
         </div>
       </section>
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }

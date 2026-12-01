@@ -10,7 +10,7 @@ const articleCards = [
     category: 'COMUNICADO OFICIAL',
     title: 'Lista de Confirmados já está disponível',
     summary:
-      'Confira a relação oficial dos participantes confirmados, lista principal dos 1.000 primeiros e cadastros reserva da Corrida e Caminhada - Esporte Sem Parar.',
+      'Confira a relação oficial dos participantes confirmados, lista principal dos 1.000 primeiros e cadastros reserva da Corrida e Caminhada Esporte Sem Parar.',
     date: '23 de julho de 2026',
   },
   {
@@ -18,9 +18,9 @@ const articleCards = [
     img: '/img/destaques/artigo-credenciamento.webp',
     alt: 'Recepção e credenciamento de participantes na Corrida e Caminhada Esporte Sem Parar',
     category: 'ESPORTE E COMUNIDADE',
-    title: 'Corrida e Caminhada - Esporte Sem Parar reúne 1.000 participantes',
+    title: 'Corrida e Caminhada Esporte Sem Parar reúne 1.000 participantes',
     summary:
-      'Evento do Instituto IVEM alcança um marco importante na Praça Ferreira Souto e reforça o esporte como instrumento de inclusão, cidadania e transformação social.',
+      'Evento do Instituto IVEM reúne famílias e corredores na Praça Ferreira Souto e amplia o acesso gratuito ao esporte comunitário.',
     date: '26 de julho de 2026',
   },
   {
@@ -28,7 +28,7 @@ const articleCards = [
     img: '/img/destaques/artigo-cidadania.webp',
     alt: 'Participantes em atividade esportiva comunitária do Instituto IVEM',
     category: 'ESPORTE SOCIAL',
-    title: 'Esporte, cidadania e transformação social',
+    title: 'Esporte, cidadania e participação comunitária',
     summary:
       'Como projetos esportivos gratuitos fortalecem vínculos, ampliam oportunidades e promovem saúde nas comunidades atendidas.',
     date: '15 de julho de 2026',
@@ -47,7 +47,7 @@ export function ArticlesIndex() {
           {articleCards.map((art) => (
             <article
               key={art.href}
-              className="kinetic-card group flex flex-col overflow-hidden rounded-tr-[44px] rounded-bl-2xl border border-black/10 bg-white shadow-xs"
+              className="kinetic-card group flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white shadow-xs"
             >
               <a href={resolveIvemHref(art.href)} className="overflow-hidden">
                 <img
@@ -74,7 +74,7 @@ export function ArticlesIndex() {
           ))}
         </div>
       </section>
-      <WaveDivider bg="#ffffff" fill="#191b22" accent="#cb0615" />
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }
@@ -84,13 +84,13 @@ export function ArticleListaConfirmados() {
     <>
       <PageHero
         title="Lista de Confirmados já está disponível"
-        intro="Corrida e Caminhada - Esporte Sem Parar · Comunicado oficial emitido em 23 de julho de 2026."
+        intro="Corrida e Caminhada Esporte Sem Parar, comunicado emitido em 23 de julho de 2026."
       />
       <section className="shell section-space max-w-4xl">
         <a className="text-link mb-8" href={resolveIvemHref('/artigos.html')}>
           <ArrowLeft size={18} /> Voltar para Artigos
         </a>
-        <div className="mb-10 overflow-hidden rounded-tr-[56px] rounded-bl-3xl border border-black/10 shadow-md">
+        <div className="mb-10 overflow-hidden rounded-2xl border border-black/10 shadow-md">
           <img
             src={resolveIvemAsset('/img/destaques/artigo-confirmados.webp')}
             alt="Participantes confirmados reunidos na Corrida e Caminhada do Instituto IVEM"
@@ -142,17 +142,17 @@ export function ArticleListaConfirmados() {
         </div>
         <div className="space-y-4 text-muted">
           <p>
-            A espera acabou! A relação oficial dos participantes confirmados da Corrida e Caminhada -
-            Esporte Sem Parar reúne os inscritos confirmados para todas as modalidades e foi emitida
-            em 23 de julho de 2026.
+            A relação oficial dos participantes confirmados da Corrida e Caminhada Esporte Sem Parar
+            reúne os inscritos confirmados para todas as modalidades e foi emitida em 23 de julho de
+            2026.
           </p>
           <p>
             O Instituto Viver em Movimento agradece a todos os participantes, voluntários e parceiros
-            que contribuíram para a realização deste grande encontro esportivo no Rio de Janeiro.
+            que contribuíram para a realização deste encontro esportivo no Rio de Janeiro.
           </p>
         </div>
       </section>
-      <WaveDivider bg="#ffffff" fill="#191b22" accent="#cb0615" />
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }
@@ -161,14 +161,14 @@ export function ArticleCorridaEsporteSemParar() {
   return (
     <>
       <PageHero
-        title="Corrida e Caminhada - Esporte Sem Parar reúne 1.000 participantes"
-        intro="26 de julho de 2026 · Praça Ferreira Souto (Praça do Rosa), Rio de Janeiro."
+        title="Corrida e Caminhada Esporte Sem Parar reúne 1.000 participantes"
+        intro="26 de julho de 2026, Praça Ferreira Souto (Praça do Rosa), Rio de Janeiro."
       />
       <section className="shell section-space max-w-4xl">
         <a className="text-link mb-8" href={resolveIvemHref('/artigos.html')}>
           <ArrowLeft size={18} /> Voltar para Artigos
         </a>
-        <div className="mb-10 overflow-hidden rounded-tr-[56px] rounded-bl-3xl border border-black/10 shadow-md">
+        <div className="mb-10 overflow-hidden rounded-2xl border border-black/10 shadow-md">
           <img
             src={resolveIvemAsset('/img/destaques/artigo-credenciamento.webp')}
             alt="Entrega de kit e recepção aos participantes da Corrida e Caminhada Esporte Sem Parar"
@@ -176,13 +176,22 @@ export function ArticleCorridaEsporteSemParar() {
           />
         </div>
         <div className="mb-8 grid gap-4 rounded-2xl bg-paper p-6 sm:grid-cols-3">
-          <div><strong className="block text-sm text-brand">Concentração</strong><span className="text-lg font-bold">7h30</span></div>
-          <div><strong className="block text-sm text-brand">Largada</strong><span className="text-lg font-bold">8h00</span></div>
-          <div><strong className="block text-sm text-brand">Encerramento</strong><span className="text-lg font-bold">10h00</span></div>
+          <div>
+            <strong className="block text-sm text-brand">Concentração</strong>
+            <span className="text-lg font-bold">7h30</span>
+          </div>
+          <div>
+            <strong className="block text-sm text-brand">Largada</strong>
+            <span className="text-lg font-bold">8h00</span>
+          </div>
+          <div>
+            <strong className="block text-sm text-brand">Encerramento</strong>
+            <span className="text-lg font-bold">10h00</span>
+          </div>
         </div>
         <div className="space-y-4 text-muted">
           <p>
-            A Corrida e Caminhada - Esporte Sem Parar, promovida pelo Instituto Viver em Movimento
+            A Corrida e Caminhada Esporte Sem Parar, promovida pelo Instituto Viver em Movimento
             (IVEM), alcançou 1.000 participantes inscritos e mais 100 em lista de reserva na Praça
             Ferreira Souto (Praça do Rosa), no Rio de Janeiro.
           </p>
@@ -203,7 +212,7 @@ export function ArticleCorridaEsporteSemParar() {
           </div>
         </div>
       </section>
-      <WaveDivider bg="#ffffff" fill="#191b22" accent="#cb0615" />
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }
@@ -212,14 +221,14 @@ export function ArticleEsporteCidadania() {
   return (
     <>
       <PageHero
-        title="Esporte, cidadania e transformação social"
-        intro="15 de julho de 2026 · Reflexões sobre inclusão e acesso gratuito ao esporte."
+        title="Esporte, cidadania e participação comunitária"
+        intro="15 de julho de 2026, reflexões sobre inclusão e acesso gratuito ao esporte."
       />
       <section className="shell section-space max-w-4xl">
         <a className="text-link mb-8" href={resolveIvemHref('/artigos.html')}>
           <ArrowLeft size={18} /> Voltar para Artigos
         </a>
-        <div className="mb-10 overflow-hidden rounded-tr-[56px] rounded-bl-3xl border border-black/10 shadow-md">
+        <div className="mb-10 overflow-hidden rounded-2xl border border-black/10 shadow-md">
           <img
             src={resolveIvemAsset('/img/destaques/artigo-cidadania.webp')}
             alt="Participantes sorrindo em atividade esportiva comunitária promovida pelo Instituto IVEM"
@@ -228,11 +237,11 @@ export function ArticleEsporteCidadania() {
         </div>
         <div className="space-y-5 text-muted">
           <p>
-            O esporte tem uma força que vai além da prática física. Em comunidades com pouco acesso
-            a equipamentos públicos, atividades esportivas organizadas criam rotina, pertencimento
-            e referência positiva para crianças, jovens, adultos e pessoas idosas.
+            Em comunidades com pouco acesso a equipamentos públicos, atividades esportivas
+            organizadas criam rotina, pertencimento e referência positiva para crianças, jovens,
+            adultos e pessoas idosas.
           </p>
-          <h2 className="text-2xl font-bold text-ink">Mais do que treino</h2>
+          <h2 className="text-2xl font-bold text-ink">Convivência e saúde</h2>
           <p>
             Quando um núcleo esportivo é bem conduzido, ele se torna um ambiente de convivência,
             respeito mútuo, cuidado com a saúde e trabalho em equipe que acompanha os participantes
@@ -241,12 +250,12 @@ export function ArticleEsporteCidadania() {
           <h2 className="text-2xl font-bold text-ink">O papel do Instituto IVEM</h2>
           <p>
             O Instituto Viver em Movimento desenvolve projetos gratuitos com foco em inclusão, saúde
-            e cidadania em todo o Estado do Rio de Janeiro, sempre com acompanhamento de
-            profissionais qualificados.
+            e cidadania em todo o Estado do Rio de Janeiro, com acompanhamento de equipes técnicas
+            qualificadas.
           </p>
         </div>
       </section>
-      <WaveDivider bg="#ffffff" fill="#191b22" accent="#cb0615" />
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }

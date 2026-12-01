@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { resolveIvemAsset } from '../utils/paths';
 
-export function VideoReel() {
+export function VideoReel({ className = '' }: { className?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
-  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -48,89 +47,71 @@ export function VideoReel() {
   }
 
   return (
-    <div className="hero-reel-wrap">
-      <div
-        className="hero-reel-card group"
-        onClick={toggleSound}
-        role="region"
-        aria-label="Vídeo oficial da Corrida e Caminhada Rio Sem Parar"
+    <div
+      className={`group relative overflow-hidden rounded-2xl bg-ink shadow-sm cursor-pointer ${className}`}
+      onClick={toggleSound}
+      role="region"
+      aria-label="Vídeo da Corrida e Caminhada Rio Sem Parar"
+    >
+      <video
+        ref={videoRef}
+        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+        src={resolveIvemAsset('/img/video-rio-sem-parar.mp4')}
+        poster={resolveIvemAsset('/img/video-rio-sem-parar-poster.webp')}
+        autoPlay
+        muted={muted}
+        loop
+        playsInline
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? 'Pausar vídeo' : 'Reproduzir vídeo'}
+        className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white opacity-85 transition hover:bg-black/80 group-hover:opacity-100"
       >
-        <video
-          ref={videoRef}
-          className="hero-reel-video"
-          src={resolveIvemAsset('/img/video-rio-sem-parar.mp4')}
-          poster={resolveIvemAsset('/img/video-rio-sem-parar-poster.webp')}
-          autoPlay
-          muted={muted}
-          loop
-          playsInline
-          preload="metadata"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onTimeUpdate={(e) => {
-            const el = e.currentTarget;
-            if (el.duration > 0) {
-              setProgress((el.currentTime / el.duration) * 100);
-            }
+        {playing ? <Pause size={15} /> : <Play size={15} />}
+      </button>
+
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-5 text-white">
+        <div className="min-w-0">
+          <span className="eyebrow block text-[10px] text-white/75">VÍDEO OFICIAL</span>{' '}
+          <p className="mt-1 text-base font-bold leading-snug">
+            Corrida e Caminhada Rio Sem Parar
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleSound();
           }}
-        />
-
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/40" />
-
-        {/* Top bar: Live badge + Play/Pause */}
-        <div className="absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] font-bold tracking-widest uppercase text-white backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-vivid" />
-            Execução ao vivo
-          </span>
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={playing ? 'Pausar vídeo' : 'Reproduzir vídeo'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75"
-          >
-            {playing ? <Pause size={15} /> : <Play size={15} />}
-          </button>
-        </div>
-
-        {/* Bottom bar: Click-for-sound pill */}
-        <div className="absolute inset-x-3.5 bottom-4 z-10 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleSound();
-            }}
-            aria-pressed={!muted}
-            aria-label={muted ? 'Ativar som do vídeo' : 'Silenciar vídeo'}
-            className={`hero-sound-btn ${!muted ? 'is-unmuted' : ''}`}
-          >
-            {muted ? (
-              <>
-                <VolumeX size={17} className="shrink-0" />
-                <span>Clique para ativar o som</span>
-              </>
-            ) : (
-              <>
-                <Volume2 size={17} className="shrink-0 text-azure" />
-                <span>Som ativado · Silenciar</span>
-                <span className="sound-bars" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Progress line */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-white/20">
-          <div
-            className="h-full bg-gradient-to-r from-azure via-white to-vivid transition-[width] duration-200"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+          aria-pressed={!muted}
+          aria-label={muted ? 'Ativar som do vídeo' : 'Silenciar vídeo'}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
+            muted
+              ? 'bg-white text-ink hover:bg-white/90'
+              : 'bg-brand text-white hover:bg-[#a40511]'
+          }`}
+        >
+          {muted ? (
+            <>
+              <VolumeX size={15} className="shrink-0" />
+              <span>Ativar som</span>
+            </>
+          ) : (
+            <>
+              <Volume2 size={15} className="shrink-0" />
+              <span>Silenciar</span>
+            </>
+          )}
+        </button>
       </div>
     </div>
   );

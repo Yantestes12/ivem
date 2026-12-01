@@ -1,5 +1,7 @@
 export function getIvemBase(): string {
-  const envBase = ((import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL || '/').replace(/\/+$/, '');
+  const envBase = (
+    (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL || '/'
+  ).replace(/\/+$/, '');
   if (envBase) return envBase;
   if (typeof window !== 'undefined' && /^\/ivem(?=\/|$)/i.test(window.location.pathname)) {
     return '/ivem';
@@ -13,7 +15,10 @@ export function normalizeIvemPath(rawPathname: string): string {
     .split('?')[0]
     .split('#')[0];
   if (!clean || clean === '/' || clean === '/index' || clean === '/index.html') return '/';
-  if (clean === '/editais' || clean === '/editais.php' || clean === '/editais.html') return '/editais.html';
+  if (clean === '/editais' || clean === '/editais.php' || clean === '/editais.html')
+    return '/editais.html';
+  if (clean === '/ouvidoria' || clean === '/ouvidoria.php' || clean === '/ouvidoria.html')
+    return '/ouvidoria.html';
   if (clean === '/artigos' || clean === '/artigos.html') return '/artigos.html';
   if (clean.endsWith('.html')) return clean;
   return `${clean.replace(/\/+$/, '')}.html`;

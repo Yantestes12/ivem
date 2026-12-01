@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import { PageHero } from '../components/UI';
+import { PageHero, WaveDivider } from '../components/UI';
 import regulation from '../data/regulation.json';
 import { resolveIvemHref } from '../utils/paths';
 
@@ -30,11 +30,14 @@ export function Regulation() {
     <>
       <PageHero title={regulation.title} intro="Regulamento para campanhas institucionais" />
       <div className="shell section-space">
-        <a className="text-link mb-10" href={resolveIvemHref('/transparencia.html#regulamento-campanhas')}>
+        <a
+          className="text-link mb-10"
+          href={resolveIvemHref('/transparencia.html#regulamento-campanhas')}
+        >
           <ArrowLeft size={18} /> Voltar para Transparência
         </a>
         <div className="grid items-start gap-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-          <aside className="rounded-tr-[40px] bg-paper p-6 lg:sticky lg:top-28">
+          <aside className="rounded-2xl bg-paper p-6 lg:sticky lg:top-28">
             <h2 id="sumario-regulamento" className="mb-5 text-lg font-bold">
               Neste regulamento
             </h2>
@@ -86,6 +89,7 @@ export function Regulation() {
           </div>
         </div>
       </div>
+      <WaveDivider bg="#ffffff" fill="#191b22" />
     </>
   );
 }

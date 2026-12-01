@@ -1,5 +1,5 @@
 {
-  "title": "Projetos – Instituto IVEM",
+  "title": "Projetos | Instituto IVEM",
   "description": "Conheça os projetos esportivos gratuitos do Instituto IVEM no estado do Rio de Janeiro.",
   "heading": "Projetos",
   "intro": "Esporte, saúde preventiva e cidadania em diferentes municípios do Estado do Rio de Janeiro.",
@@ -13,11 +13,11 @@
         },
         {
           "tag": "p",
-          "text": "Iniciativa voltada à integração comunitária de crianças, adolescentes, jovens e famílias por meio de núcleos gratuitos de recreação esportiva, corridas comunitárias, futsal e futebol. O foco é desenvolver habilidades físicas, emocionais e cidadãs, promovendo disciplina, respeito e trabalho em equipe."
+          "text": "Iniciativa voltada à integração comunitária de crianças, adolescentes, jovens e famílias por meio de núcleos gratuitos de recreação esportiva, corridas comunitárias, futsal e futebol. O foco é desenvolver habilidades físicas, sociais e cidadãs, promovendo disciplina, respeito e trabalho em equipe."
         },
         {
           "tag": "li",
-          "text": "Atividades e kits 100% gratuitos para os beneficiários"
+          "text": "Atividades e kits 100% gratuitos para os participantes"
         },
         {
           "tag": "li",
@@ -43,11 +43,11 @@
         },
         {
           "tag": "p",
-          "text": "Projeto dedicado à saúde física, autoestima e bem-estar de mulheres, com aulas coletivas de ginástica, alongamento, dança, caminhadas e atividades funcionais. Além da prática esportiva regular, promove prevenção em saúde e fortalecimento de redes comunitárias."
+          "text": "Projeto dedicado à saúde física, autoestima e bem-estar de mulheres, com aulas coletivas de ginástica, alongamento, dança, caminhadas e atividades funcionais. Além da prática esportiva regular, incentiva o cuidado preventivo com a saúde e a convivência comunitária."
         },
         {
           "tag": "li",
-          "text": "Aulas dinâmicas de dança, alongamento e funcional"
+          "text": "Aulas coletivas de dança, alongamento e funcional"
         },
         {
           "tag": "li",
@@ -69,7 +69,7 @@
         },
         {
           "tag": "p",
-          "text": "Programa voltado para pessoas idosas, com foco em mobilidade, equilíbrio, saúde cardiovascular, convivência afetiva e autonomia no dia a dia. As atividades e caminhadas são adaptadas às necessidades de cada grupo, sempre respeitando limites individuais."
+          "text": "Programa voltado para pessoas idosas, com foco em mobilidade, equilíbrio, saúde cardiovascular, convivência e autonomia no dia a dia. As atividades e caminhadas são adaptadas às necessidades de cada grupo, respeitando limites individuais."
         },
         {
           "tag": "li",

@@ -1,8 +1,8 @@
 {
-  "title": "O Instituto – Instituto IVEM",
+  "title": "O Instituto | Instituto IVEM",
   "description": "Conheça a história, missão, visão e valores do Instituto IVEM, organização sem fins lucrativos que atua com projetos esportivos no estado do Rio de Janeiro.",
   "heading": "O Instituto IVEM",
-  "intro": "Compromisso real com o esporte gratuito, a inclusão social e a cidadania em movimento.",
+  "intro": "Organização da sociedade civil dedicada ao esporte gratuito, à inclusão social e à saúde preventiva.",
   "sections": [
     {
       "id": "quem-somos",
@@ -17,7 +17,7 @@
         },
         {
           "tag": "p",
-          "text": "Em cada núcleo e ação comunitária, o esporte é a porta de entrada para a construção de vínculos, o fortalecimento de valores de respeito e convivência, e o acesso gratuito à saúde preventiva para crianças, jovens, adultos e idosos."
+          "text": "Em cada núcleo e ação comunitária, o esporte aproxima moradores, fortalece o respeito mútuo e amplia o acesso gratuito à atividade física orientada para crianças, jovens, adultos e idosos."
         },
         {
           "tag": "img",
@@ -35,11 +35,11 @@
         },
         {
           "tag": "p",
-          "text": "Nossa missão é promover inclusão social, saúde e cidadania por meio do esporte gratuito, oferecendo oportunidades reais para pessoas em situação de vulnerabilidade social no estado do Rio de Janeiro."
+          "text": "Nossa missão é promover inclusão social, saúde e cidadania por meio do esporte gratuito, atendendo pessoas em situação de vulnerabilidade social no estado do Rio de Janeiro."
         },
         {
           "tag": "p",
-          "text": "Buscamos ser referência em projetos esportivos sociais, reconhecida pela excelência na execução em campo, pela transparência integral na prestação de contas e pelo impacto humano duradouro nas comunidades atendidas."
+          "text": "Buscamos consolidar núcleos e eventos esportivos acessíveis, pautados pelo acompanhamento técnico em campo, pela prestação de contas transparente e pelo vínculo contínuo com as comunidades atendidas."
         },
         {
           "tag": "h3",

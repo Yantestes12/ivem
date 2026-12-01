@@ -1,6 +1,6 @@
 {
-  "title": "Contato – Instituto IVEM",
-  "description": "Entre em contato com o Instituto IVEM para parcerias, implantação de núcleos esportivos, dúvidas e sugestões.",
+  "title": "Contato | Instituto IVEM",
+  "description": "Entre em contato com o Instituto IVEM para parcerias, implantação de núcleos esportivos e informações institucionais.",
   "heading": "Contato",
   "intro": "Fale com o Instituto IVEM e conheça formas de apoiar nossos projetos.",
   "sections": [
@@ -21,7 +21,7 @@
         },
         {
           "tag": "p",
-          "text": "Atuação: Estado do Rio de Janeiro – Brasil"
+          "text": "Atuação: Estado do Rio de Janeiro, Brasil"
         }
       ]
     }

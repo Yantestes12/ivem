@@ -1,6 +1,7 @@
-import { ArrowUpRight, Camera } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { Hero } from '../components/Hero';
 import { KineticRibbons, LinkButton, WaveDivider } from '../components/UI';
+import { VideoReel } from '../components/VideoReel';
 import { executionHighlights, projects } from '../data/site';
 import content from '../data/content/index.json';
 import { resolveIvemAsset, resolveIvemHref } from '../utils/paths';
@@ -13,33 +14,30 @@ export function Home() {
       <Hero />
 
       {/* 01 / QUEM SOMOS */}
-      <section id="quem-somos" className="shell section-space grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <section
+        id="quem-somos"
+        className="shell section-space grid items-center gap-12 lg:grid-cols-2 lg:gap-18"
+      >
         <div className="relative">
-          <div
-            aria-hidden="true"
-            className="absolute -left-4 -top-4 h-full w-full rounded-tr-[104px] rounded-bl-[44px] border-2 border-azure/25"
-          />
           <img
-            className="relative aspect-[5/4] w-full rounded-tr-[100px] rounded-bl-[40px] object-cover shadow-xl"
+            className="aspect-[5/4] w-full rounded-2xl object-cover shadow-lg"
             src={resolveIvemAsset('/img/destaques/quem-somos.webp')}
             alt="Participantes celebrando em ação esportiva comunitária do Instituto IVEM"
             loading="lazy"
             decoding="async"
           />
-          <div className="absolute -bottom-5 right-5 rounded-tl-3xl rounded-br-2xl bg-brand px-7 py-5 text-white shadow-lg">
-            <span className="display text-3xl">
-              ESPORTE QUE
+          <div className="mt-4 inline-block rounded-xl bg-brand px-6 py-4 text-white shadow-md sm:absolute sm:-bottom-5 sm:right-5 sm:mt-0">
+            <span className="display text-2xl sm:text-3xl">
+              ESPORTE GRATUITO
               <br />
-              ABRE CAMINHOS.
+              NAS COMUNIDADES
             </span>
           </div>
         </div>
         <div>
-          <p className="eyebrow flex items-center gap-2 text-brand">
-            <span className="h-2 w-6 rounded-full bg-brand" /> 01 / QUEM SOMOS
-          </p>
+          <p className="eyebrow border-l-[3px] border-brand pl-3 text-brand">01 / QUEM SOMOS</p>
           <h2 className="display my-5 text-4xl md:text-5xl">
-            O esporte como ferramenta de <span className="text-brand">transformação social.</span>
+            O esporte como caminho de inclusão e saúde
           </h2>
           {about.map((b) => (
             <p className="mb-4 text-muted" key={b.text}>
@@ -52,16 +50,16 @@ export function Home() {
         </div>
       </section>
 
-      <WaveDivider bg="#ffffff" fill="#191b22" accent="#cb0615" />
+      <WaveDivider bg="#ffffff" fill="#191b22" />
 
       {/* NOSSO IMPACTO */}
       <section className="relative overflow-hidden bg-ink py-14 text-white">
         <div className="shell relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="eyebrow flex items-center gap-2 text-azure">
-              <span className="h-2 w-2 rounded-full bg-azure" /> NOSSO IMPACTO
+            <p className="eyebrow border-l-[3px] border-brand pl-3 text-white/85">
+              ATUAÇÃO INSTITUCIONAL
             </p>
-            <h2 className="text-sm text-white/75">Em movimento pelo Estado do Rio de Janeiro</h2>
+            <h2 className="text-sm text-white/70">Presença comunitária no Estado do Rio de Janeiro</h2>
           </div>
           <div className="mt-9 grid grid-cols-2 gap-8 lg:grid-cols-4">
             {[
@@ -79,17 +77,17 @@ export function Home() {
         </div>
       </section>
 
-      <WaveDivider bg="#191b22" fill="#ffffff" accent="#009fe3" />
+      <WaveDivider bg="#191b22" fill="#ffffff" />
 
       {/* 02 / NOSSOS PROJETOS */}
       <section id="projetos" className="shell section-space">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="eyebrow flex items-center gap-2 text-brand">
-              <span className="h-2 w-6 rounded-full bg-brand" /> 02 / NOSSOS PROJETOS
+            <p className="eyebrow border-l-[3px] border-brand pl-3 text-brand">
+              02 / NOSSOS PROJETOS
             </p>
             <h2 className="display mt-4 text-4xl md:text-5xl">
-              Muitas formas de <span className="text-brand">transformar.</span>
+              Programas gratuitos para todas as idades
             </h2>
           </div>
           <a className="text-link" href={resolveIvemHref('/projetos.html')}>
@@ -100,7 +98,7 @@ export function Home() {
           {projects.map((p, i) => (
             <article
               key={p.id}
-              className="kinetic-card group flex flex-col overflow-hidden rounded-tr-[52px] rounded-bl-3xl border border-black/8 bg-white shadow-xs"
+              className="kinetic-card group flex flex-col overflow-hidden rounded-2xl border border-black/8 bg-white shadow-xs"
             >
               <a
                 href={resolveIvemHref(`/projetos.html#${p.id}`)}
@@ -113,7 +111,7 @@ export function Home() {
                   loading="lazy"
                   decoding="async"
                 />
-                <span className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-gradient-to-r from-brand via-azure to-brand transition-transform duration-500 group-hover:scale-x-100" />
+                <span className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-brand transition-transform duration-400 group-hover:scale-x-100" />
               </a>
               <div className="flex flex-1 flex-col p-7">
                 <p className="eyebrow text-brand">
@@ -130,71 +128,71 @@ export function Home() {
         </div>
       </section>
 
-      <WaveDivider bg="#ffffff" fill="#f5f4f1" accent="#cb0615" />
+      <WaveDivider bg="#ffffff" fill="#f5f4f1" />
 
-      {/* 03 / REGISTROS EM MOVIMENTO */}
+      {/* 03 / FOTOS E VÍDEO */}
       <section id="execucao" className="bg-paper py-16 md:py-22">
         <div className="shell">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="eyebrow flex items-center gap-2 text-brand">
-                <Camera size={15} /> 03 / EXECUÇÃO REAL EM CAMPO
+              <p className="eyebrow border-l-[3px] border-brand pl-3 text-brand">
+                03 / FOTOS E VÍDEO
               </p>
-              <h2 className="display mt-3 text-4xl md:text-5xl">
-                Energia que <span className="text-brand">move comunidades.</span>
-              </h2>
+              <h2 className="display mt-3 text-4xl md:text-5xl">Registros das nossas ações</h2>
               <p className="mt-3 max-w-2xl text-muted">
-                Confira os registros oficiais das ações esportivas gratuitas realizadas pelo
-                Instituto Viver em Movimento em parceria com o Ministério do Esporte.
+                Acompanhe fotos e vídeo das atividades esportivas gratuitas realizadas pelo Instituto
+                Viver em Movimento em parceria com o Ministério do Esporte.
               </p>
             </div>
             <LinkButton href="/galeria.html">Ver todas as 222 fotos</LinkButton>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:auto-rows-[250px] lg:grid-cols-[1.12fr_1.12fr_0.92fr] lg:auto-rows-[265px] xl:auto-rows-[295px]">
             {executionHighlights.map((item) => (
               <a
                 key={item.src}
                 href={resolveIvemHref('/galeria.html')}
-                className={`group relative overflow-hidden rounded-tr-[44px] rounded-bl-2xl bg-ink shadow-sm ${item.span}`}
+                className="kinetic-card group relative overflow-hidden rounded-2xl bg-ink shadow-sm aspect-[16/10] sm:aspect-auto sm:h-full"
               >
                 <img
                   src={resolveIvemAsset(item.src)}
                   alt={item.title}
                   loading="lazy"
                   decoding="async"
-                  className={`w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${item.aspect}`}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-90 transition-opacity group-hover:opacity-100" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                  <span className="eyebrow inline-block rounded-full bg-brand/90 px-3 py-0.5 text-[10px] text-white">
-                    {item.tag}
-                  </span>
-                  <p className="mt-2 text-base font-bold leading-snug md:text-lg">{item.title}</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/18 to-transparent opacity-90 transition-opacity group-hover:opacity-100" />
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                  <span className="eyebrow block text-[10px] text-white/80">{item.tag}</span>{' '}
+                  <p className="mt-1 text-base font-bold leading-snug md:text-lg">{item.title}</p>
                 </div>
               </a>
             ))}
+
+            <VideoReel className="aspect-[9/14] max-h-[540px] sm:aspect-auto sm:max-h-none sm:row-span-2 lg:col-start-3 lg:row-start-1 lg:row-span-2" />
           </div>
         </div>
       </section>
 
-      <WaveDivider bg="#f5f4f1" fill="#b80513" accent="#009fe3" />
+      <WaveDivider bg="#f5f4f1" fill="#b20512" />
 
       {/* 04 / SEJA PARCEIRO */}
       <section className="partner-section">
         <KineticRibbons />
-        <div className="shell relative z-10 grid gap-12 py-20 lg:grid-cols-[1.2fr_1fr]">
+        <div className="shell relative z-10 grid gap-12 py-20 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <p className="eyebrow text-white/75">04 / JUNTOS, VAMOS ALÉM</p>
+            <p className="eyebrow border-l-[3px] border-white/80 pl-3 text-white/85">
+              04 / PARCERIAS INSTITUCIONAIS
+            </p>
             <h2 className="display my-5 text-5xl md:text-6xl">
               Seja parceiro
               <br />
-              do Instituto IVEM.
+              do Instituto IVEM
             </h2>
             {partner
               .filter((b) => b.tag === 'p')
               .map((b) => (
-                <p className="mb-4 max-w-xl text-white/88" key={b.text}>
+                <p className="mb-4 max-w-xl text-white/90" key={b.text}>
                   {b.text}
                 </p>
               ))}
@@ -204,15 +202,17 @@ export function Home() {
               </LinkButton>
             </div>
           </div>
-          <div className="self-center rounded-3xl border border-white/25 bg-white/10 p-8 backdrop-blur-xs">
+          <div className="self-center rounded-2xl bg-white p-8 text-ink shadow-xl">
             <h3 className="mb-5 text-2xl font-bold">Benefícios para parceiros</h3>
-            <ul className="space-y-4">
+            <ul className="space-y-4 text-sm text-muted">
               {partner
                 .filter((b) => b.tag === 'li')
                 .map((b) => (
-                  <li key={b.text} className="flex gap-3">
-                    <ArrowUpRight className="shrink-0 text-azure" size={20} />
-                    {b.text}
+                  <li key={b.text} className="flex items-start gap-3">
+                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                      <Check size={14} />
+                    </span>
+                    <span className="text-ink/90">{b.text}</span>
                   </li>
                 ))}
             </ul>

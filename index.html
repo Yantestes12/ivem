@@ -2080,15 +2080,25 @@
                         <div class="fields-grid-2">
                             <div class="form-group">
                                 <label class="field-label" for="mat_resp_cpf">CPF do Responsável: <span class="req">*</span></label>
-                                <input type="tel" id="mat_resp_cpf" name="resp_cpf" class="field-input" placeholder="000.000.000-00" maxlength="14">
-                                <span id="respCpfStatus" style="font-size: 11.5px; font-weight: 600; display: none; margin-top: 4px;"></span>
+                                <input type="tel" id="mat_resp_cpf" name="resp_cpf" class="field-input" placeholder="000.000.000-00" maxlength="14" autocomplete="off">
                             </div>
                             <div class="form-group">
-                                <label class="field-label" for="mat_resp_nome">Nome do Responsável: <span class="req">*</span></label>
-                                <input type="text" id="mat_resp_nome" name="resp_nome" class="field-input" placeholder="Nome completo do responsável" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-autocomplete="none">
+                                <label class="field-label" for="mat_resp_data_nasc">Data Nasc. do Resp.: <span class="req">*</span></label>
+                                <input type="date" id="mat_resp_data_nasc" name="resp_data_nasc" class="field-input" max="2026-12-31" min="1910-01-01">
                             </div>
                         </div>
-                        <div class="fields-grid-3">
+                        <div id="respCpfActionBar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:-4px 0 12px 0;">
+                            <span id="respCpfStatus" style="font-size: 12px; font-weight: 700; display: none; line-height: 1.4;"></span>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="btnVerificarRespCPF" style="display:none; padding:6px 12px; border-radius:8px; border:1px solid var(--c-vermelho); background:var(--c-vermelho); color:#fff; font-size:12px; font-weight:700; cursor:pointer;">Verificar CPF na Receita</button>
+                                <button type="button" id="btnAlterarRespCPF" style="display:none; padding:6px 12px; border-radius:8px; border:1px solid var(--border-color); background:#fff; color:var(--c-vermelho); font-size:12px; font-weight:700; cursor:pointer;">Alterar CPF / Data</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" for="mat_resp_nome">Nome do Responsável: <span class="req">*</span></label>
+                            <input type="text" id="mat_resp_nome" name="resp_nome" class="field-input" placeholder="Informe o CPF e a Data de Nascimento acima para localizar..." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-autocomplete="none">
+                        </div>
+                        <div class="fields-grid-2">
                             <div class="form-group" style="grid-column: 1 / -1;">
                                 <label for="chk_usar_resp_nome_social" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; font-weight:700; color:var(--text-main); user-select:none; margin-bottom:4px;">
                                     <input type="checkbox" id="chk_usar_resp_nome_social" onchange="window.toggleNomeSocialField && window.toggleNomeSocialField('chk_usar_resp_nome_social', 'wrap_mat_resp_nome_social', 'mat_resp_nome_social')" style="width:16px; height:16px; margin-top:2px; accent-color:var(--c-vermelho); cursor:pointer; flex-shrink:0;">
@@ -2100,10 +2110,6 @@
                                     </div>
                                     <input type="text" id="mat_resp_nome_social" name="resp_nome_social" class="field-input" placeholder="Informe o Nome Social do Responsável">
                                 </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="field-label" for="mat_resp_data_nasc">Data Nasc. do Resp.: <span class="req">*</span></label>
-                                <input type="date" id="mat_resp_data_nasc" name="resp_data_nasc" class="field-input" max="2026-12-31" min="1910-01-01">
                             </div>
                             <div class="form-group">
                                 <label class="field-label" for="mat_resp_sexo">Sexo do Resp.: <span class="req">*</span></label>
@@ -3842,6 +3848,135 @@
             return out.slice(0, 6);
         }
 
+        function sanearDataRespExistente(raw) {
+            const iso = normalizarDataISOEstrita(raw);
+            if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+            const ano = parseInt(iso.slice(0, 4), 10);
+            const anoAtual = new Date().getFullYear();
+            if (isNaN(ano) || ano < 1910 || ano > anoAtual) return '';
+            const id = typeof calcularIdade === 'function' ? calcularIdade(iso) : null;
+            if (id === null || isNaN(id) || id < 18 || id > 120) return '';
+            return iso;
+        }
+
+        function validarIdadeResponsavelISO(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return { ok: false, motivo: 'Informe a Data de Nascimento do Responsável Legal.' };
+            const iso = normalizarDataISOEstrita(s);
+            if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+                return { ok: false, motivo: 'Data de nascimento do responsável inválida.' };
+            }
+            const [ano, mes, dia] = iso.split('-').map(Number);
+            const anoAtual = new Date().getFullYear();
+            if (ano < 1910 || ano > anoAtual) {
+                return { ok: false, motivo: `Data de nascimento do responsável inválida (o ano deve estar entre 1910 e ${anoAtual}).` };
+            }
+            const dt = new Date(ano, mes - 1, dia);
+            if (dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) {
+                return { ok: false, motivo: 'Esta data de nascimento do responsável não existe no calendário.' };
+            }
+            const idade = typeof calcularIdade === 'function' ? calcularIdade(iso) : null;
+            if (idade === null || isNaN(idade) || idade < 0) {
+                return { ok: false, motivo: 'Data de nascimento do responsável inválida (data futura).' };
+            }
+            if (idade < 18) {
+                return { ok: false, motivo: `O responsável legal deve ter no mínimo 18 anos (idade informada: ${idade} anos). Verifique se não digitou a data do participante.` };
+            }
+            return { ok: true, iso, idade };
+        }
+
+        function sincronizarBotoesRespLookup() {
+            const cpfEl = document.getElementById('mat_resp_cpf');
+            const nascEl = document.getElementById('mat_resp_data_nasc');
+            const nomeEl = document.getElementById('mat_resp_nome');
+            const btnAlterar = document.getElementById('btnAlterarRespCPF');
+            const btnVerificar = document.getElementById('btnVerificarRespCPF');
+            const locked = Boolean(
+                cpfEl?.dataset?.lockedOfficial === '1' ||
+                nomeEl?.dataset?.lockedOfficial === '1' ||
+                nascEl?.dataset?.lockedOfficial === '1'
+            );
+            if (btnAlterar) btnAlterar.style.display = locked ? 'inline-flex' : 'none';
+            if (btnVerificar) {
+                const rawCpf = (cpfEl?.value || '').replace(/\D/g, '');
+                const hasNasc = Boolean(nascEl?.value && /^\d{4}-\d{2}-\d{2}$/.test(nascEl.value));
+                btnVerificar.style.display = (!locked && rawCpf.length === 11 && hasNasc) ? 'inline-flex' : 'none';
+            }
+        }
+
+        function travarCampoCpfResponsavel(travar) {
+            const cpfEl = document.getElementById('mat_resp_cpf');
+            if (!cpfEl) return;
+            if (travar && (cpfEl.value || '').replace(/\D/g, '').length === 11) {
+                cpfEl.dataset.lockedOfficial = '1';
+                cpfEl.readOnly = true;
+                cpfEl.setAttribute('readonly', 'readonly');
+                cpfEl.setAttribute('tabindex', '-1');
+                cpfEl.classList.add('is-identity-locked');
+            } else {
+                delete cpfEl.dataset.lockedOfficial;
+                cpfEl.readOnly = false;
+                cpfEl.removeAttribute('readonly');
+                cpfEl.removeAttribute('tabindex');
+                cpfEl.classList.remove('is-identity-locked');
+            }
+            sincronizarBotoesRespLookup();
+        }
+
+        function definirEstadoNomeResponsavelAguardando(aguardando) {
+            const nomeEl = document.getElementById('mat_resp_nome');
+            if (!nomeEl) return;
+            const avisoEl = document.getElementById('mat_resp_nome_aviso_travado');
+            if (aguardando) {
+                delete nomeEl.dataset.lockedOfficial;
+                delete nomeEl.dataset.lockedValue;
+                nomeEl.dataset.awaitingLookup = '1';
+                nomeEl.value = '';
+                nomeEl.readOnly = true;
+                nomeEl.setAttribute('readonly', 'readonly');
+                nomeEl.setAttribute('tabindex', '-1');
+                nomeEl.classList.add('is-identity-locked');
+                nomeEl.placeholder = 'Informe o CPF e a Data de Nascimento acima para localizar...';
+                if (avisoEl) avisoEl.remove();
+            } else {
+                delete nomeEl.dataset.awaitingLookup;
+                nomeEl.placeholder = 'Nome completo do responsável';
+                if (nomeEl.dataset.lockedOfficial !== '1') {
+                    nomeEl.readOnly = false;
+                    nomeEl.removeAttribute('readonly');
+                    nomeEl.removeAttribute('tabindex');
+                    nomeEl.classList.remove('is-identity-locked');
+                }
+            }
+            sincronizarBotoesRespLookup();
+        }
+
+        function resetarConsultaResponsavel(focarCpf) {
+            const cpfEl = document.getElementById('mat_resp_cpf');
+            const nascEl = document.getElementById('mat_resp_data_nasc');
+            const statusEl = document.getElementById('respCpfStatus');
+            travarCampoCpfResponsavel(false);
+            if (cpfEl) {
+                delete cpfEl.dataset.dobMismatch;
+                delete cpfEl.dataset.respAgeInvalid;
+                delete cpfEl.dataset.lastQuery;
+                if (focarCpf) cpfEl.value = '';
+            }
+            if (nascEl) {
+                travarCampoIdentidade('mat_resp_data_nasc', false);
+                if (focarCpf) nascEl.value = '';
+            }
+            definirEstadoNomeResponsavelAguardando(true);
+            if (statusEl) {
+                statusEl.style.display = 'none';
+                statusEl.textContent = '';
+            }
+            sincronizarBotoesRespLookup();
+            if (focarCpf && cpfEl) cpfEl.focus();
+        }
+        window.sanearDataRespExistente = sanearDataRespExistente;
+        window.validarIdadeResponsavelISO = validarIdadeResponsavelISO;
+
         function normalizarDataISOEstrita(raw) {
             const s = String(raw || '').trim();
             if (!s) return '';
@@ -4064,18 +4199,64 @@
                 selCid.addEventListener('change', blockBgAutofill, true);
             }
 
-            // 6. Se o responsável preencher a data de nascimento depois do CPF (e o nome ainda não estiver travado), tenta consultar na Receita
+            // 6. Vincular Data de Nascimento + CPF do Responsável e trava inicial do Nome até validação oficial
             const respNascEl = document.getElementById('mat_resp_data_nasc');
             const respCpfEl = document.getElementById('mat_resp_cpf');
+            const respNomeInitEl = document.getElementById('mat_resp_nome');
+            if (respNomeInitEl && !respNomeInitEl.value.trim() && respNomeInitEl.dataset.lockedOfficial !== '1') {
+                definirEstadoNomeResponsavelAguardando(true);
+            }
+            const btnVerifResp = document.getElementById('btnVerificarRespCPF');
+            if (btnVerifResp && btnVerifResp.dataset.bound !== '1') {
+                btnVerifResp.dataset.bound = '1';
+                btnVerifResp.addEventListener('click', () => {
+                    const rCpf = (respCpfEl?.value || '').replace(/\D/g, '');
+                    if (typeof consultarCPFResponsavel === 'function') consultarCPFResponsavel(rCpf, true);
+                });
+            }
+            const btnAlterarResp = document.getElementById('btnAlterarRespCPF');
+            if (btnAlterarResp && btnAlterarResp.dataset.bound !== '1') {
+                btnAlterarResp.dataset.bound = '1';
+                btnAlterarResp.addEventListener('click', () => resetarConsultaResponsavel(true));
+            }
             if (respNascEl && respCpfEl && respNascEl.dataset.v4RespLookup !== '1') {
                 respNascEl.dataset.v4RespLookup = '1';
-                respNascEl.addEventListener('change', () => {
+                const onRespDobUpdate = (dispararLookup) => {
+                    if (respNascEl.dataset.lockedOfficial === '1') return;
                     const rCpf = (respCpfEl.value || '').replace(/\D/g, '');
-                    const rNomeEl = document.getElementById('mat_resp_nome');
-                    if (rCpf.length === 11 && respNascEl.value && (rNomeEl?.dataset?.lockedOfficial !== '1' || respCpfEl?.dataset?.dobMismatch === '1') && typeof consultarCPFResponsavel === 'function') {
-                        consultarCPFResponsavel(rCpf);
+                    const statusEl = document.getElementById('respCpfStatus');
+                    const val = respNascEl.value || '';
+                    delete respCpfEl.dataset.dobMismatch;
+                    sincronizarBotoesRespLookup();
+                    if (!val) {
+                        delete respCpfEl.dataset.respAgeInvalid;
+                        definirEstadoNomeResponsavelAguardando(true);
+                        if (rCpf.length === 11 && validarCPF(rCpf) && statusEl) {
+                            statusEl.style.display = 'block';
+                            statusEl.style.color = 'var(--c-grafite)';
+                            statusEl.textContent = 'CPF válido! Informe a Data de Nascimento do responsável para localizar e confirmar o nome.';
+                        }
+                        return;
                     }
-                });
+                    const ageCheck = validarIdadeResponsavelISO(val);
+                    if (!ageCheck.ok) {
+                        respCpfEl.dataset.respAgeInvalid = '1';
+                        definirEstadoNomeResponsavelAguardando(true);
+                        if (statusEl) {
+                            statusEl.style.display = 'block';
+                            statusEl.style.color = '#b91c1c';
+                            statusEl.textContent = ageCheck.motivo;
+                        }
+                        return;
+                    }
+                    delete respCpfEl.dataset.respAgeInvalid;
+                    if (dispararLookup && rCpf.length === 11 && validarCPF(rCpf) && typeof consultarCPFResponsavel === 'function') {
+                        clearTimeout(respNascEl._respDobTimer);
+                        respNascEl._respDobTimer = setTimeout(() => consultarCPFResponsavel(rCpf, false), 220);
+                    }
+                };
+                respNascEl.addEventListener('input', () => onRespDobUpdate(true));
+                respNascEl.addEventListener('change', () => onRespDobUpdate(true));
             }
         }
 
@@ -4328,33 +4509,33 @@
 
                     const raw = v.replace(/\D/g, '');
                     const statusEl = document.getElementById('respCpfStatus');
+                    if (respCpf?.dataset?.dobMismatch) delete respCpf.dataset.dobMismatch;
+                    if (respCpf?.dataset?.lastQuery) delete respCpf.dataset.lastQuery;
                     if (raw.length === 11) {
                         if (!validarCPF(raw)) {
+                            definirEstadoNomeResponsavelAguardando(true);
                             if (statusEl) {
                                 statusEl.style.display = 'block';
                                 statusEl.style.color = '#b91c1c';
                                 statusEl.textContent = 'Este CPF de responsável não é válido ou não existe.';
                             }
+                            sincronizarBotoesRespLookup();
                             return;
                         }
                         clearTimeout(respCpf._timer);
-                        respCpf._timer = setTimeout(() => consultarCPFResponsavel(raw), 300);
+                        respCpf._timer = setTimeout(() => consultarCPFResponsavel(raw, false), 280);
                     } else {
-                        const rNomeUnlock = document.getElementById('mat_resp_nome');
-                        if (respCpf?.dataset?.dobMismatch) delete respCpf.dataset.dobMismatch;
-                        if (rNomeUnlock?.dataset?.lockedOfficial === '1') {
-                            travarCampoIdentidade('mat_resp_nome', false);
-                            rNomeUnlock.value = '';
-                        }
                         const rNascUnlock = document.getElementById('mat_resp_data_nasc');
                         if (rNascUnlock?.dataset?.lockedOfficial === '1') {
                             travarCampoIdentidade('mat_resp_data_nasc', false);
                         }
+                        definirEstadoNomeResponsavelAguardando(true);
                         if (statusEl) {
                             statusEl.style.display = 'none';
                             statusEl.textContent = '';
                         }
                     }
+                    sincronizarBotoesRespLookup();
                 });
             }
 
@@ -4404,45 +4585,75 @@
             if (btnVoltar) btnVoltar.addEventListener('click', resetarParaConsulta);
         }
 
-        async function consultarCPFResponsavel(cpfNum) {
+        async function consultarCPFResponsavel(cpfNum, forceLookup) {
             const statusEl = document.getElementById('respCpfStatus');
             const nomeInput = document.getElementById('mat_resp_nome');
-            const whatsInput = document.getElementById('mat_resp_whatsapp');
+            const respCpfField = document.getElementById('mat_resp_cpf');
+            const respNascField = document.getElementById('mat_resp_data_nasc');
 
             if (!validarCPF(cpfNum)) {
+                definirEstadoNomeResponsavelAguardando(true);
                 if (statusEl) {
                     statusEl.style.display = 'block';
                     statusEl.style.color = '#b91c1c';
                     statusEl.textContent = 'Este CPF de responsável não é válido ou não existe.';
                 }
-                return;
+                sincronizarBotoesRespLookup();
+                return false;
             }
+
+            const respNascVal = respNascField?.value || '';
+            if (!respNascVal) {
+                definirEstadoNomeResponsavelAguardando(true);
+                if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.style.color = 'var(--c-grafite)';
+                    statusEl.textContent = 'CPF válido! Agora informe a Data de Nascimento do responsável para localizar e confirmar o nome.';
+                }
+                sincronizarBotoesRespLookup();
+                if (respNascField && document.activeElement !== respNascField) {
+                    setTimeout(() => respNascField.focus(), 60);
+                }
+                return false;
+            }
+
+            const ageCheck = validarIdadeResponsavelISO(respNascVal);
+            if (!ageCheck.ok) {
+                if (respCpfField) respCpfField.dataset.respAgeInvalid = '1';
+                definirEstadoNomeResponsavelAguardando(true);
+                if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.style.color = '#b91c1c';
+                    statusEl.textContent = ageCheck.motivo;
+                }
+                sincronizarBotoesRespLookup();
+                return false;
+            }
+            if (respCpfField?.dataset?.respAgeInvalid) delete respCpfField.dataset.respAgeInvalid;
+
+            const respNascIso = ageCheck.iso;
+            const queryKey = cpfNum + '|' + respNascIso;
+            if (!forceLookup && respCpfField?.dataset?.lastQuery === queryKey && nomeInput?.dataset?.lockedOfficial === '1') {
+                sincronizarBotoesRespLookup();
+                return true;
+            }
+            if (respCpfField) respCpfField.dataset.lastQuery = queryKey;
 
             if (statusEl) {
                 statusEl.style.display = 'block';
-                statusEl.style.color = 'var(--text-muted)';
-                statusEl.innerHTML = '<span style="display:inline-flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>Consultando dados do responsável...</span>';
+                statusEl.style.color = 'var(--c-grafite)';
+                statusEl.textContent = 'Consultando CPF e data na Receita Federal...';
             }
 
             try {
-                const respNascVal = document.getElementById('mat_resp_data_nasc')?.value || '';
-                const respDobBR = /^\d{4}-\d{2}-\d{2}$/.test(respNascVal) ? respNascVal.split('-').reverse().join('/') : '';
-                const url = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}${respDobBR ? '&data_nascimento=' + encodeURIComponent(respDobBR) : ''}&instituicao=IVEM&instituto=IVEM`;
-                const ctrl = new AbortController();
-                const timeoutId = setTimeout(() => ctrl.abort(), respDobBR ? 14000 : 6000);
-                const resp = await fetch(url, { signal: ctrl.signal });
-                clearTimeout(timeoutId);
-
-                const json = await resp.json();
+                const respDobBR = respNascIso.split('-').reverse().join('/');
+                const url = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}&data_nascimento=${encodeURIComponent(respDobBR)}&instituicao=IVEM&instituto=IVEM&t=${Date.now()}`;
+                const json = await fetchJsonWithTimeout(url, {}, 14000);
                 const item = Array.isArray(json) ? json[0] : json;
-                const respCpfField = document.getElementById('mat_resp_cpf');
-                const respNascField = document.getElementById('mat_resp_data_nasc');
                 const hubRawR = (item?.result && typeof item.result === 'object') ? item.result : null;
                 const hubOkR = (hubRawR && hubRawR.status !== false && hubRawR.return !== 'NOK') ? hubRawR : null;
-                const dados = { ...(typeof item?.dados === 'object' && item.dados ? item.dados : {}), ...(typeof item === 'object' && item ? item : {}), ...(hubOkR || {}) };
-                
+
                 const nascRespOficialIso = normalizarDataISOEstrita(hubOkR?.data_nascimento || item?.data_nascimento || item?.dados_recentes?.data_nascimento || '');
-                const respNascIso = normalizarDataISOEstrita(respNascVal);
                 const msgErroHubR = String(item?.hub_mensagem || item?.mensagem || hubRawR?.message || '');
                 const houveDivergenciaResp = Boolean(
                     item?.data_divergente === true ||
@@ -4452,54 +4663,75 @@
                 );
 
                 if (houveDivergenciaResp) {
-                    if (respCpfField) respCpfField.dataset.dobMismatch = '1';
-                    if (nomeInput) {
-                        travarCampoIdentidade('mat_resp_nome', false);
-                        nomeInput.value = '';
+                    if (respCpfField) {
+                        respCpfField.dataset.dobMismatch = '1';
+                        delete respCpfField.dataset.lastQuery;
                     }
+                    definirEstadoNomeResponsavelAguardando(true);
                     if (respNascField?.dataset?.lockedOfficial === '1') {
                         travarCampoIdentidade('mat_resp_data_nasc', false);
                     }
                     if (statusEl) {
                         statusEl.style.display = 'block';
                         statusEl.style.color = '#b91c1c';
-                        statusEl.textContent = 'A data de nascimento do responsável não confere com este CPF. Confira o dia, mês e ano.';
+                        statusEl.textContent = 'A data de nascimento informada não confere com este CPF na Receita Federal. Confira o dia, mês e ano.';
                     }
-                    return;
+                    sincronizarBotoesRespLookup();
+                    return false;
                 }
                 if (respCpfField?.dataset?.dobMismatch) delete respCpfField.dataset.dobMismatch;
 
-                const nomeEncontrado = String(hubOkR?.nome_da_pf || item?.aluno_nome || item?.nome || item?.dados?.nome || '').trim();
-                if (nascRespOficialIso && respNascField) {
-                    travarCampoIdentidade('mat_resp_data_nasc', true, nascRespOficialIso, { semAviso: true });
-                }
-
-                if (nomeEncontrado && nomeInput) {
-                    travarCampoIdentidade('mat_resp_nome', true, nomeEncontrado);
+                const dobEfetiva = nascRespOficialIso || respNascIso;
+                const ageOficial = validarIdadeResponsavelISO(dobEfetiva);
+                if (!ageOficial.ok) {
+                    if (respCpfField) respCpfField.dataset.respAgeInvalid = '1';
+                    definirEstadoNomeResponsavelAguardando(true);
                     if (statusEl) {
                         statusEl.style.display = 'block';
-                        statusEl.style.color = '#059669';
-                        statusEl.textContent = `✓ Responsável identificado: ${nomeEncontrado}`;
+                        statusEl.style.color = '#b91c1c';
+                        statusEl.textContent = ageOficial.motivo;
                     }
-
-                    // Se vier WhatsApp e o campo estiver vazio, preenche automaticamente
-                    const whatsEncontrado = item?.dados_recentes?.whatsapp || item?.dados_recentes?.telefone || dados?.whatsapp || item?.whatsapp;
-                    if (whatsInput && !whatsInput.value && whatsEncontrado) {
-                        whatsInput.value = formatarTelefoneValor(whatsEncontrado);
-                    }
-                } else if (statusEl) {
-                    statusEl.style.display = 'block';
-                    statusEl.style.color = 'var(--c-carmim)';
-                    statusEl.textContent = 'CPF não localizado na Receita/base. Por favor, digite o nome completo.';
-                    if (nomeInput && !nomeInput.value) nomeInput.focus();
+                    sincronizarBotoesRespLookup();
+                    return false;
                 }
-            } catch (e) {
-                console.warn('Erro ao consultar CPF do responsável:', e);
+
+                const nomeEncontrado = String(hubOkR?.nome_da_pf || item?.aluno_nome || item?.nome || item?.dados?.nome || '').trim();
+                if (nomeEncontrado && nomeInput) {
+                    definirEstadoNomeResponsavelAguardando(false);
+                    travarCampoIdentidade('mat_resp_data_nasc', true, dobEfetiva, { semAviso: true });
+                    travarCampoIdentidade('mat_resp_nome', true, nomeEncontrado);
+                    travarCampoCpfResponsavel(true);
+                    if (statusEl) {
+                        statusEl.style.display = 'block';
+                        statusEl.style.color = '#047857';
+                        statusEl.textContent = `✓ Responsável confirmado na Receita Federal: ${nomeEncontrado}`;
+                    }
+                    sincronizarBotoesRespLookup();
+                    return true;
+                }
+
+                // Fallback caso Hub esteja indisponível/vazio sem divergência de data: libera preenchimento manual mantendo validação de idade >= 18
+                definirEstadoNomeResponsavelAguardando(false);
+                travarCampoIdentidade('mat_resp_nome', false);
                 if (statusEl) {
                     statusEl.style.display = 'block';
-                    statusEl.style.color = 'var(--text-muted)';
-                    statusEl.textContent = 'Consulta automática indisponível. Preencha o nome.';
+                    statusEl.style.color = 'var(--c-grafite)';
+                    statusEl.textContent = 'Consulta automática indisponível no momento. Preencha o nome completo do responsável.';
+                    if (nomeInput && !nomeInput.value) nomeInput.focus();
                 }
+                sincronizarBotoesRespLookup();
+                return false;
+            } catch (e) {
+                console.warn('Erro ao consultar CPF do responsável:', e);
+                definirEstadoNomeResponsavelAguardando(false);
+                travarCampoIdentidade('mat_resp_nome', false);
+                if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.style.color = 'var(--c-grafite)';
+                    statusEl.textContent = 'Consulta automática indisponível no momento. Preencha o nome completo do responsável.';
+                }
+                sincronizarBotoesRespLookup();
+                return false;
             }
         }
 
@@ -5169,19 +5401,28 @@
                 preencher('mat_email', mat.email);
                 preencher('mat_email_confirm', mat.email);
 
-                // Preenche dados do responsável
+                // Preenche dados do responsável com saneamento de data
+                const respDobEd = sanearDataRespExistente(mat.resp_data_nasc || '');
+                travarCampoCpfResponsavel(false);
+                travarCampoIdentidade('mat_resp_data_nasc', false);
                 preencher('mat_resp_cpf', formatarCPF(mat.resp_cpf));
-                preencher('mat_resp_nome', mat.resp_nome);
+                preencher('mat_resp_data_nasc', respDobEd);
                 preencher('mat_resp_whatsapp', formatarTelefoneValor(mat.resp_whatsapp));
                 preencherSelect('mat_resp_parentesco', mat.grau_parentesco || mat.resp_parentesco || mat.parentesco);
 
-                if (mat.resp_nome) {
+                if (mat.resp_nome && respDobEd) {
+                    definirEstadoNomeResponsavelAguardando(false);
+                    travarCampoIdentidade('mat_resp_nome', true, mat.resp_nome);
+                    travarCampoIdentidade('mat_resp_data_nasc', true, respDobEd, { semAviso: true });
+                    travarCampoCpfResponsavel(true);
                     const statusEl = document.getElementById('respCpfStatus');
                     if (statusEl) {
                         statusEl.style.display = 'block';
                         statusEl.style.color = '#059669';
                         statusEl.textContent = `✓ Responsável identificado: ${mat.resp_nome}`;
                     }
+                } else {
+                    definirEstadoNomeResponsavelAguardando(true);
                 }
 
                 // Endereço
@@ -5538,6 +5779,7 @@
                 document.getElementById('mat_nasc')?.dispatchEvent(ev);
             }
 
+            resetarConsultaResponsavel(false);
             // Limpa mensagens anteriores de status do responsável
             const statusRespEl = document.getElementById('respCpfStatus');
             if (statusRespEl) {
@@ -5548,8 +5790,19 @@
             // Se for menor de 18 anos e possuir dados anteriores de matrícula, pré-preenche o responsável
             if (currentMatriculasList && currentMatriculasList.length > 0) {
                 const ultimaMat = currentMatriculasList[0];
+                const ultimaRespDob = sanearDataRespExistente(ultimaMat.resp_data_nasc || '');
+                travarCampoCpfResponsavel(false);
+                travarCampoIdentidade('mat_resp_data_nasc', false);
                 if (ultimaMat.resp_cpf) preencher('mat_resp_cpf', formatarCPF(ultimaMat.resp_cpf));
-                if (ultimaMat.resp_nome) { preencher('mat_resp_nome', ultimaMat.resp_nome); travarCampoIdentidade('mat_resp_nome', true, ultimaMat.resp_nome); }
+                preencher('mat_resp_data_nasc', ultimaRespDob);
+                if (ultimaMat.resp_cpf && ultimaMat.resp_nome && ultimaRespDob) {
+                    definirEstadoNomeResponsavelAguardando(false);
+                    travarCampoIdentidade('mat_resp_nome', true, ultimaMat.resp_nome);
+                    travarCampoIdentidade('mat_resp_data_nasc', true, ultimaRespDob, { semAviso: true });
+                    travarCampoCpfResponsavel(true);
+                } else {
+                    definirEstadoNomeResponsavelAguardando(true);
+                }
                 if (ultimaMat.resp_whatsapp) preencher('mat_resp_whatsapp', formatarTelefoneValor(ultimaMat.resp_whatsapp));
                 const pAnt = ultimaMat.grau_parentesco || ultimaMat.resp_parentesco || ultimaMat.parentesco;
                 if (pAnt) preencherSelect('mat_resp_parentesco', pAnt);
@@ -6498,22 +6751,9 @@
                     return false;
                 }
 
-                // 6. Validação de Responsável Legal (obrigatório se menor de 18 anos)
+                // Validação de Responsável Legal (Obrigatório se participante menor de 18 anos)
                 const blocoResp = document.getElementById('blocoResponsavel');
                 if (blocoResp && blocoResp.style.display !== 'none') {
-                    const respNomeEl = document.getElementById('mat_resp_nome');
-                    if (respNomeEl?.dataset?.lockedOfficial === '1' && respNomeEl.dataset.lockedValue) {
-                        respNomeEl.value = respNomeEl.dataset.lockedValue;
-                    } else {
-                        const valRespNome = validarNome(respNomeEl?.value);
-                        if (!valRespNome.valido) {
-                            alert('Responsável Legal: ' + valRespNome.erro);
-                            respNomeEl?.focus();
-                            return false;
-                        }
-                        respNomeEl.value = valRespNome.nome;
-                    }
-
                     const respCpfEl = document.getElementById('mat_resp_cpf');
                     const cleanRespCpf = (respCpfEl?.value || '').replace(/\D/g, '');
                     if (!validarCPF(cleanRespCpf)) {
@@ -6526,6 +6766,38 @@
                         alert('O participante menor de idade não pode ser seu próprio responsável legal.\nO CPF do responsável deve pertencer ao pai, mãe ou tutor legal.');
                         respCpfEl?.focus();
                         return false;
+                    }
+
+                    const respDataNascEl = document.getElementById('mat_resp_data_nasc');
+                    const valRespDob = validarIdadeResponsavelISO(respDataNascEl?.value || '');
+                    if (!valRespDob.ok) {
+                        alert('Responsável Legal: ' + valRespDob.motivo);
+                        respDataNascEl?.focus();
+                        return false;
+                    }
+
+                    if (respCpfEl?.dataset?.dobMismatch === '1') {
+                        alert('Responsável Legal: a data de nascimento informada não confere com este CPF na Receita Federal.\nConfira a data ou clique em "Alterar CPF / Data" antes de continuar.');
+                        respDataNascEl?.focus();
+                        return false;
+                    }
+
+                    const respNomeEl = document.getElementById('mat_resp_nome');
+                    if (respNomeEl?.dataset?.awaitingLookup === '1' && !String(respNomeEl.value || '').trim()) {
+                        alert('Responsável Legal: aguarde a verificação do CPF e Data de Nascimento ou clique em "Verificar CPF na Receita".');
+                        if (typeof consultarCPFResponsavel === 'function') consultarCPFResponsavel(cleanRespCpf, true);
+                        return false;
+                    }
+                    if (respNomeEl?.dataset?.lockedOfficial === '1' && respNomeEl.dataset.lockedValue) {
+                        respNomeEl.value = respNomeEl.dataset.lockedValue;
+                    } else {
+                        const valRespNome = validarNome(respNomeEl?.value);
+                        if (!valRespNome.valido) {
+                            alert('Responsável Legal: ' + valRespNome.erro);
+                            respNomeEl?.focus();
+                            return false;
+                        }
+                        respNomeEl.value = valRespNome.nome;
                     }
 
                     const respWhatsEl = document.getElementById('mat_resp_whatsapp');
@@ -7320,9 +7592,7 @@
     
         function resetarParaConsulta() {
             travarCampoIdentidade('mat_nasc', false);
-            travarCampoIdentidade('mat_resp_data_nasc', false);
-            const rCpfReset = document.getElementById('mat_resp_cpf');
-            if (rCpfReset?.dataset?.dobMismatch) delete rCpfReset.dataset.dobMismatch;
+            resetarConsultaResponsavel(false);
             document.getElementById('participantHub').style.display = 'none';
             document.getElementById('formEnrollmentWrapper').style.display = 'none';
             document.getElementById('paneSucessoFinal').style.display = 'none';
@@ -7466,7 +7736,10 @@
                 preencherSelect('mat_renda_familiar', mat.renda_familiar || mat.faixa_salarial || ex.renda_familiar || '');
                 preencher('mat_resp_nome_social', mat.resp_nome_social || ex.resp_nome_social || '');
                 if (typeof window.syncNomeSocialUI === 'function') window.syncNomeSocialUI();
-                preencher('mat_resp_data_nasc', formatarDataInput(mat.resp_data_nasc || ex.resp_data_nasc || ''));
+                const respDobSanitized = sanearDataRespExistente(mat.resp_data_nasc || ex.resp_data_nasc || '');
+                if (document.getElementById('mat_resp_data_nasc')?.dataset?.lockedOfficial !== '1') {
+                    preencher('mat_resp_data_nasc', respDobSanitized);
+                }
                 preencherSelect('mat_resp_sexo', mat.resp_sexo || ex.resp_sexo || '');
                 preencherSelect('mat_resp_raca', mat.resp_raca || ex.resp_raca || '');
                 preencherSelect('mat_resp_situacao_profissional', normSit(mat.resp_situacao_profissional || mat.resp_profissao || ex.resp_situacao_profissional || ''));

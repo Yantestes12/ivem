@@ -6252,28 +6252,54 @@
                     return;
                 }
 
-                if (payload.resp_cpf) {
-                    const cleanResp = payload.resp_cpf.replace(/\D/g, '');
-                    const blocoResp = document.getElementById('blocoResponsavel');
-                    if (blocoResp && blocoResp.style.display !== 'none') {
-                        if (!validarCPF(cleanResp)) {
-                            alert('Erro: O CPF do responsável legal informado não é válido ou não existe.');
-                            btnSubmit.disabled = false;
-                            btnSubmit.innerHTML = (payload.modo_edicao === 'true' || payload.modo_edicao === true) ? '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Salvar Alterações' : '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Concluir Matrícula';
-                            if (window.lucide) lucide.createIcons();
-                            irParaPasso(1);
-                            return;
-                        }
-                        if (cleanResp === payload.cpf) {
-                            alert('Erro: O participante menor de idade não pode ser seu próprio responsável legal.');
-                            btnSubmit.disabled = false;
-                            btnSubmit.innerHTML = (payload.modo_edicao === 'true' || payload.modo_edicao === true) ? '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Salvar Alterações' : '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Concluir Matrícula';
-                            if (window.lucide) lucide.createIcons();
-                            irParaPasso(1);
-                            return;
-                        }
+                const _blocoRespSubmit = document.getElementById('blocoResponsavel');
+                const _respCpfSubmitEl = document.getElementById('mat_resp_cpf');
+                const _respNascSubmitEl = document.getElementById('mat_resp_data_nasc');
+                const _respNomeSubmitEl = document.getElementById('mat_resp_nome');
+                if (_blocoRespSubmit && _blocoRespSubmit.style.display !== 'none') {
+                    const cleanResp = String(_respCpfSubmitEl?.value || payload.resp_cpf || '').replace(/\D/g, '');
+                    const restoreSubmitBtn = () => {
+                        btnSubmit.disabled = false;
+                        btnSubmit.innerHTML = (payload.modo_edicao === 'true' || payload.modo_edicao === true) ? '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Salvar Alterações' : '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Concluir Matrícula';
+                        if (window.lucide) lucide.createIcons();
+                    };
+                    if (!validarCPF(cleanResp)) {
+                        alert('Erro: O CPF do responsável legal informado não é válido ou não existe.');
+                        restoreSubmitBtn();
+                        irParaPasso(1);
+                        return;
+                    }
+                    if (cleanResp === payload.cpf) {
+                        alert('Erro: O participante menor de idade não pode ser seu próprio responsável legal.');
+                        restoreSubmitBtn();
+                        irParaPasso(1);
+                        return;
+                    }
+                    const respDobRawSubmit = String(_respNascSubmitEl?.dataset?.lockedOfficial === '1' && _respNascSubmitEl.dataset.lockedValue ? _respNascSubmitEl.dataset.lockedValue : (_respNascSubmitEl?.value || payload.resp_data_nasc || '')).trim();
+                    const respAgeSubmit = typeof validarIdadeResponsavelISO === 'function' ? validarIdadeResponsavelISO(respDobRawSubmit) : { ok: true, iso: respDobRawSubmit };
+                    if (!respAgeSubmit.ok) {
+                        alert('Erro no Responsável Legal: ' + respAgeSubmit.motivo);
+                        restoreSubmitBtn();
+                        irParaPasso(1);
+                        return;
+                    }
+                    if (_respCpfSubmitEl?.dataset?.dobMismatch === '1') {
+                        alert('Erro no Responsável Legal: a data de nascimento informada não confere com este CPF na Receita Federal.');
+                        restoreSubmitBtn();
+                        irParaPasso(1);
+                        return;
+                    }
+                    if (_respNomeSubmitEl?.dataset?.awaitingLookup === '1' && !String(_respNomeSubmitEl.value || payload.resp_nome || '').trim()) {
+                        alert('Erro no Responsável Legal: confirme o CPF e a Data de Nascimento antes de concluir.');
+                        restoreSubmitBtn();
+                        irParaPasso(1);
+                        return;
                     }
                     payload.resp_cpf = cleanResp;
+                    payload.resp_data_nasc = respAgeSubmit.iso;
+                    payload.resp_idade = typeof calcularIdade === 'function' ? calcularIdade(respAgeSubmit.iso) : null;
+                } else if (payload.resp_cpf) {
+                    payload.resp_cpf = payload.resp_cpf.replace(/\D/g, '');
                 }
 
                 // Saneamento e enriquecimento do WhatsApp do participante
@@ -6345,6 +6371,11 @@
                 const _elRespLock = document.getElementById('mat_resp_nome');
                 if (_elRespLock?.dataset?.lockedOfficial === '1' && _elRespLock.dataset.lockedValue) {
                     payload.resp_nome = _elRespLock.dataset.lockedValue;
+                }
+                const _elRespNascLock = document.getElementById('mat_resp_data_nasc');
+                if (_elRespNascLock?.dataset?.lockedOfficial === '1' && _elRespNascLock.dataset.lockedValue && _blocoRespSubmit && _blocoRespSubmit.style.display !== 'none') {
+                    payload.resp_data_nasc = _elRespNascLock.dataset.lockedValue;
+                    payload.resp_idade = typeof calcularIdade === 'function' ? calcularIdade(_elRespNascLock.dataset.lockedValue) : payload.resp_idade;
                 }
                 payload.altura = sanitizarNumeroMedida(payload.altura);
                 payload.peso = sanitizarNumeroMedida(payload.peso);

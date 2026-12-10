@@ -1722,7 +1722,7 @@
     <!-- ── TOPO INSTITUCIONAL IVEM ── -->
     <header class="topbar-minimal">
         <div class="topbar-left">
-            <img src="logo_integra.png" alt="INTEGRA" class="topbar-simbolo-integra" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='../logo_integra.png'">
+            <img src="logo_integra.png?v=20261210" alt="INTEGRA" class="topbar-simbolo-integra" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='../logo_integra.png?v=20261210'">
             <div class="topbar-brand-title">
                 Instituto Viver em Movimento
                 <span>Plataforma INTEGRA</span>
@@ -2066,6 +2066,13 @@
                         <div class="form-group">
                             <label class="field-label" for="mat_email_confirm">Confirme seu E-mail: <span class="req">*</span></label>
                             <input type="email" id="mat_email_confirm" name="email_confirm" class="field-input" placeholder="Repita o e-mail" required>
+                        </div>
+                    </div>
+
+                    <div class="fields-grid-2">
+                        <div class="form-group">
+                            <label class="field-label" for="mat_instagram">Instagram (@):</label>
+                            <input type="text" id="mat_instagram" name="instagram" class="field-input" placeholder="@seuperfil (opcional)" maxlength="80" autocomplete="off">
                         </div>
                     </div>
 
@@ -5400,6 +5407,10 @@
 
                 preencher('mat_email', mat.email);
                 preencher('mat_email_confirm', mat.email);
+                try {
+                    const _exEd = typeof mat.respostas_extras === 'string' ? JSON.parse(mat.respostas_extras || '{}') : (mat.respostas_extras || {});
+                    preencher('mat_instagram', (window.normalizarInstagramPortal || (v => v))(mat.instagram || _exEd?.instagram || ''));
+                } catch(_) {}
 
                 // Preenche dados do responsável com saneamento de data
                 const respDobEd = sanearDataRespExistente(mat.resp_data_nasc || '');
@@ -5809,6 +5820,11 @@
                 if (ultimaMat.tamanho_camisa) preencherSelect('mat_camisa', ultimaMat.tamanho_camisa);
                 if (ultimaMat.tamanho_calca) preencherSelect('mat_bermuda', ultimaMat.tamanho_calca);
                 if (ultimaMat.tamanho_calcado) preencherSelect('mat_calcado', ultimaMat.tamanho_calcado);
+                try {
+                    const _exUlt = typeof ultimaMat.respostas_extras === 'string' ? JSON.parse(ultimaMat.respostas_extras || '{}') : (ultimaMat.respostas_extras || {});
+                    const _igUlt = ultimaMat.instagram || _exUlt?.instagram || '';
+                    if (_igUlt) preencher('mat_instagram', (window.normalizarInstagramPortal || (v => v))(_igUlt));
+                } catch(_) {}
             }
 
             // Turno: Exibe apenas para projetos regulares de aula, oculta para eventos
@@ -6453,6 +6469,23 @@
                         }
                         payload.tipo_vaga = info.emReserva ? 'reserva' : 'regular';
                     }
+                }
+
+                const _igSubmit = (window.normalizarInstagramPortal || (v => {
+                    const raw = String(v || '').trim();
+                    if (!raw) return '';
+                    const cleaned = raw.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').split(/[?#]/)[0].replace(/\/+$/, '').replace(/\s+/g, '').replace(/^@+/, '');
+                    return cleaned ? ('@' + cleaned) : '';
+                }))(document.getElementById('mat_instagram')?.value || payload.instagram || '');
+                payload.instagram = _igSubmit;
+                try {
+                    const _prevExRaw = typeof currentEditingMatricula !== 'undefined' && currentEditingMatricula?.respostas_extras ? currentEditingMatricula.respostas_extras : null;
+                    const _exObj = _prevExRaw ? (typeof _prevExRaw === 'string' ? JSON.parse(_prevExRaw) : { ..._prevExRaw }) : {};
+                    if (_igSubmit) _exObj.instagram = _igSubmit;
+                    else if (isEdicao) _exObj.instagram = '';
+                    if (Object.keys(_exObj).length > 0) payload.respostas_extras = JSON.stringify(_exObj);
+                } catch(_) {
+                    if (_igSubmit) payload.respostas_extras = JSON.stringify({ instagram: _igSubmit });
                 }
 
                 try {
@@ -7758,7 +7791,19 @@
                 if (mat.respostas_extras) {
                     try { ex = typeof mat.respostas_extras === 'string' ? JSON.parse(mat.respostas_extras) : mat.respostas_extras; } catch(e) {}
                 }
+                window.normalizarInstagramPortal = window.normalizarInstagramPortal || function(val) {
+                const raw = String(val || '').trim();
+                if (!raw) return '';
+                const cleaned = raw
+                    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+                    .split(/[?#]/)[0]
+                    .replace(/\/+$/, '')
+                    .replace(/\s+/g, '')
+                    .replace(/^@+/, '');
+                return cleaned ? ('@' + cleaned) : '';
+            };
                 preencher('mat_nome_social', mat.nome_social || ex.nome_social || '');
+                preencher('mat_instagram', window.normalizarInstagramPortal(mat.instagram || ex.instagram || ''));
                 preencher('mat_contato_emergencia', formatarTelefoneValor(mat.contato_emergencia || mat.telefone_emergencia || ex.contato_emergencia || ex.telefone_emergencia || ''));
                 preencher('mat_altura', sanitizarNumeroMedida(mat.altura || ex.altura || ''));
                 preencher('mat_peso', sanitizarNumeroMedida(mat.peso || ex.peso || ''));
@@ -7816,6 +7861,22 @@
                 };
             }
 
+            window.normalizarInstagramPortal = window.normalizarInstagramPortal || function(val) {
+                const raw = String(val || '').trim();
+                if (!raw) return '';
+                const cleaned = raw
+                    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+                    .split(/[?#]/)[0]
+                    .replace(/\/+$/, '')
+                    .replace(/\s+/g, '')
+                    .replace(/^@+/, '');
+                return cleaned ? ('@' + cleaned) : '';
+            };
+            const _igBind = document.getElementById('mat_instagram');
+            if (_igBind && !_igBind.dataset.igBound) {
+                _igBind.dataset.igBound = '1';
+                _igBind.addEventListener('blur', () => { _igBind.value = window.normalizarInstagramPortal(_igBind.value); });
+            }
             const _origValidar = validarPassoAtual;
             validarPassoAtual = function(passo) {
                 const ok = _origValidar.apply(this, [passo]);
@@ -8226,7 +8287,7 @@
                     ${qrRenderHtml}
                     <div style="font-size:7.6pt;line-height:1.45;">
                         <div style="font-weight:700;font-size:8.2pt;">AUTENTICAÇÃO DIGITAL OFICIAL (QR CODE ESCANEÁVEL)</div>
-                        <div>Protocolo: <strong>${esc(protocolo)}</strong></div>
+                        <div>Protocolo: <strong>${esc(protocolo)}</strong>${clean(d?.instagram || ex.instagram) ? ` &nbsp;•&nbsp; Instagram: <strong>${esc((window.normalizarInstagramPortal || (v => v))(d?.instagram || ex.instagram))}</strong>` : ''}</div>
                         <div style="font-family:monospace;font-size:7pt;color:#374151;word-break:break-all;">${esc(qrUrl)}</div>
                     </div>
                 </div>
